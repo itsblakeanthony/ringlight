@@ -2,36 +2,23 @@
 
 A ring of light around your screen that lights your face on video calls, for Windows 10 and 11. It is modelled on the Edge Light effect in macOS. Nothing is installed and no administrator rights are needed.
 
-This is the **exe version**: a single `RingLight.exe` that sits in the notification area, in the manner of small tools such as Caffeine. This branch holds the source and a one-click build script; no built `.exe` is included. A script version, which runs on many PCs that block unknown `.exe` files, is on the `cmd` branch.
+This is the **script version**: one PowerShell script and a launcher. It runs on many PCs that block unknown `.exe` files, as managed work laptops often do. The same program as a standalone `.exe` is on the `exe` branch.
 
-## Build it
+## Run it
 
-Double-click `build.cmd`. If it came in a ZIP, extract the whole ZIP first.
+Double-click `RingLight.cmd`. If it came in a ZIP, extract the whole ZIP first.
 
-It uses the C# compiler that is part of Windows (.NET Framework 4.8), so there is nothing to install. It produces `RingLight.exe` next to it. That one file is the whole program: copy it anywhere and double-click it.
+A soft white ring appears around your main screen. To stop it, open the controls and choose **Quit**.
 
-The first time, Windows may ask whether to run `build.cmd`, as a file that came from the internet. Choose **Run**, or **More info** and then **Run anyway**. To build again later, quit RingLight first: Windows will not replace a program that is running.
+A console window may flash for a moment as it starts. After that RingLight runs in the background with no window of its own, only its icon in the notification area.
 
-A freshly built `.exe` is unsigned. Windows may warn about a `RingLight.exe` that was downloaded or copied from another PC (**More info**, then **Run anyway**), and managed work PCs often block unsigned programs outright. If that happens, use the `cmd` branch, which is the same program as a script.
-
-## What is in this branch
-
-| File | What it is |
-|---|---|
-| `RingLight.cs` | The program. It is the same source that the script version compiles at start-up, so the two versions behave identically |
-| `Program.cs` | The entry point: reads the command line and starts the program |
-| `app.manifest` | Tells Windows the program works in real pixels on every screen and needs no administrator rights |
-| `RingLight.ico` | The icon |
-| `build.cmd` | Builds `RingLight.exe` |
-
-The source is C# 5 on purpose. That is the newest version the compiler built into Windows understands, and it is what lets the same file run as a script on the `cmd` branch.
+The first time, Windows may ask whether to run a file that came from the internet. Choose **Run**, or **More info** and then **Run anyway**.
 
 ## Use it
 
 | To do this | Do this |
 |---|---|
-| Start it | Double-click `RingLight.exe`. A soft white ring appears around your main screen |
-| Open the controls | Click the small sun pill on the top of the ring, or the ring icon in the notification area (it may be under the `^` arrow), or run `RingLight.exe` again |
+| Open the controls | Click the small sun pill on the top of the ring, or the ring icon in the notification area (it may be under the `^` arrow), or run `RingLight.cmd` again |
 | Turn the light on or off | Press Ctrl+Alt+L, or use the switch at the top of the controls |
 | Reach something under the ring | Point at it. The light fades away around the pointer, and clicks pass straight through |
 | Move the pill out of the way | Drag it along the top of the ring |
@@ -78,28 +65,30 @@ Settings are kept in `%APPDATA%\RingLight\settings.ini` and are written by the c
 
 ## Troubleshooting
 
-`RingLight.exe` takes these switches. In a Command Prompt or PowerShell window opened in its folder, for example: `.\RingLight.exe -Status`
+If RingLight starts but then fails, it writes the reason to `%APPDATA%\RingLight\error.log` and opens that file. If nothing happens at all, Windows did not let the script run: the command below shows its message. Some work PCs block scripts as well as programs, and RingLight cannot run on those.
+
+For the switches below, open a Command Prompt or PowerShell window in this folder and run, for example:
+
+```
+powershell -NoProfile -ExecutionPolicy Bypass -File .\RingLight.ps1 -Status
+```
 
 | Switch | What it does |
 |---|---|
-| `-Status` | Opens a short report of what RingLight is doing and why: mode, schedule, sunset times, camera state |
+| `-Status` | Prints what RingLight is doing and why: mode, schedule, sunset times, camera state |
 | `-Quit` | Asks the running copy to shut down cleanly |
 | `-Preview <folder>` | Saves sample pictures of the ring and the controls to a folder, without showing anything on screen |
 | `-SelfTest <folder>` | Shows the ring on a blank backdrop for a few seconds and records timings |
 
-Errors, if there are any, are written to `%APPDATA%\RingLight\error.log`.
-
 ## Requirements
 
-Windows 11, or Windows 10 version 2004 or later, with .NET Framework 4.8, which is part of Windows.
+Windows 11, or Windows 10 version 2004 or later. It uses Windows PowerShell 5.1 and .NET Framework 4.8, both of which are part of Windows.
 
 **Automatically** relies on Windows reporting which cameras are in use. On a PC whose Windows does not provide that, RingLight says so and stays in manual mode.
 
 ## Status
 
-The exe build compiles cleanly but **has not been run**: it was written on a PC that blocks unsigned programs. The program itself is the same source as the script version on the `cmd` branch, which is tested on Windows 11 with two screens at different scaling. Only `Program.cs`, the manifest and the icon are specific to this branch.
-
-In the shared program, automatic mode's switching, schedules and timings were tested by giving it a pretend "camera in use" signal and a pretend light sensor. These have not been tested:
+Tested on Windows 11 with two screens at different scaling. Automatic mode's switching, schedules and timings were tested by giving the program a pretend "camera in use" signal and a pretend light sensor. These have not been tested:
 
 - Windows 10: only Windows 11 has been tried
 - a real light sensor, for the **In low light** schedule: the test PC has none
