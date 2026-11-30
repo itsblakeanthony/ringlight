@@ -1,0 +1,3 @@
+# Build output. Publish built copies as a GitHub release rather than committing them.
+RingLight.exe
+*.pdb

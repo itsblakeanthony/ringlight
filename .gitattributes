@@ -1,0 +1,7 @@
+# Keep these files exactly as committed, with Windows line endings: batch files only run reliably
+# that way, whichever way they were uploaded or downloaded.
+* text=auto
+*.cmd -text
+*.cs -text
+*.manifest -text
+*.ico binary
