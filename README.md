@@ -106,4 +106,8 @@ In the shared program, automatic mode's switching, schedules and timings were te
 - a real camera switching the light. The camera watch starts and correctly reports that no camera is in use; it has not been seen reporting one that is
 - **Boost screen brightness** changing a screen (reading the screen's brightness works)
 
+## Licence
+
+RingLight is free and open source under the [MIT licence](LICENSE). Help, privacy and terms: [liquidimpulselabs.com/ringlight.html](https://liquidimpulselabs.com/ringlight.html).
+
 Not affiliated with Apple.
