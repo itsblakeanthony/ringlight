@@ -9,6 +9,7 @@
   --color-surface: rgba(32, 32, 36, 0.988);  /* The controls card */
   --color-pill: rgba(22, 22, 26, 0.659);  /* The sun pill. Dark in both themes, because it sits on the light */
   --color-pill-hover: rgba(22, 22, 26, 0.894);  /* The sun pill while the pointer is over it */
+  --color-pill-pressed: #16161A;  /* The sun pill while it is held down or dragged */
   --color-pill-icon: rgba(255, 255, 255, 0.961);  /* The sun on the pill */
   --color-on-fill: #FFFFFF;  /* An icon on a coloured fill (the sun on the power icon) */
   --color-text: #FFFFFF;  /* Names of things */
@@ -17,11 +18,12 @@
   --color-line: rgba(255, 255, 255, 0.149);  /* The card's edge and dividers */
   --color-hover: rgba(255, 255, 255, 0.086);  /* The pointer is over a row or button */
   --color-pressed: rgba(255, 255, 255, 0.157);  /* A row or button is held down */
-  --color-action: #0A84FF;  /* A value you can change: slider fill, arrows, clickable values */
+  --color-action: #2997FF;  /* A value you can change: slider fill, arrows, clickable values */
   --color-on: #30D158;  /* The light, or a switch, is on */
   --color-off: #4A4A50;  /* The light, or a switch, is off; the empty part of a slider */
   --color-danger: #FF6961;  /* Quit only */
   --color-knob: #FFFFFF;  /* Slider and switch knobs */
+  --color-knob-pressed: #E5E5EA;  /* A slider knob while it is held down or dragged */
   --color-knob-edge: rgba(0, 0, 0, 0.157);  /* The thin edge round a plain slider knob */
   --color-knob-shadow: rgba(0, 0, 0, 0.235);  /* The shadow under a plain slider knob */
   --color-colour-knob-edge: rgba(0, 0, 0, 0.18);  /* The thin edge round the colour slider knob */
@@ -79,12 +81,12 @@
   :root {
     --color-surface: rgba(246, 246, 248, 0.988);
     --color-text: #1C1C1E;
-    --color-muted: rgba(60, 60, 67, 0.588);
+    --color-muted: rgba(60, 60, 67, 0.745);
     --color-disabled: rgba(60, 60, 67, 0.302);
     --color-line: rgba(0, 0, 0, 0.129);
     --color-hover: rgba(0, 0, 0, 0.063);
     --color-pressed: rgba(0, 0, 0, 0.11);
-    --color-action: #007AFF;
+    --color-action: #006AD6;
     --color-on: #34C759;
     --color-off: #D0D0D6;
     --color-danger: #D70015;

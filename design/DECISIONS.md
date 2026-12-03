@@ -16,3 +16,9 @@ One line for each design decision, newest last, and why.
 - 2026-12-03: Six spacing sizes: 2, 4, 8, 12, 16, 24. Why: today's gaps used 14 different values.
 - 2026-12-03: No primary, secondary or cancel buttons in the kit. Why: RingLight has no screen that needs them; Quit is its only button.
 - 2026-12-03: Token names ringlight-warm, ringlight-cool and ringlight-glow match the website's. Why: the Liquid Impulse Labs site reads RingLight's colours from them.
+- 2026-12-03: Screen is a list of every screen behind a disclosure row inside More options, like Schedule (was: click to jump to the next screen). Why: Blake chose it; you can see every screen and pick one directly.
+- 2026-12-03: Every clickable row and button has hover and pressed states, including switch rows, the Edge Light row, the sun pill and slider knobs. Why: Blake's design guide asks for a press state on every control, and switch rows had no hover at all.
+- 2026-12-03: Text colours stand out from the card by at least 4.5 to 1. Light theme notes go to strength 190 (4.9:1); the action blue becomes #2997FF dark (5.4:1) and #006AD6 light (4.8:1). Why: the guide's contrast rule; notes were 3.2:1 and the blue 3.7:1 in light theme.
+- 2026-12-03: A choice this PC can't use stays in place, greyed out with the reason ("In low light" without a sensor). Why: it used to disappear while Boost stayed greyed out; same situation, two behaviours.
+- 2026-12-03: A stepper arrow at its limit is greyed out. Why: the sunset margin stopped at 0 and 120 minutes with no sign.
+- 2026-12-03: When Windows wouldn't report the camera, Automatically stays a normal choice with the note "didn't work last time, choose to try again". Why: choosing it really does try again, so greying it out (as first proposed) would remove the only way to retry; the old note "click to retry" was the same idea in less plain words.

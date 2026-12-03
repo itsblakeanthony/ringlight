@@ -37,6 +37,27 @@ for (const [name, c] of Object.entries(kit.light)) {
 }
 const alphaTokens = new Map(Object.entries(kit.alphas).map(([n, a]) => [a.value, n]));
 
+// Text contrast: every text colour must stand out from the card by kit.contrast.min, in both themes.
+const contrastReport = [];
+{
+  const lin = (v) => { v /= 255; return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; };
+  const lum = ([r, g, b]) => 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b);
+  const rgb = (h) => { const x = hex(h); return [0, 2, 4].map((i) => parseInt(x.slice(i, i + 2), 16)); };
+  const over = (fg, a, bg) => fg.map((v, i) => v * a / 255 + bg[i] * (1 - a / 255));
+  const k = kit.contrast;
+  for (const theme of ['dark', 'light']) {
+    const sv = kit.colours[k.on][theme] || kit.colours[k.on].both;
+    const bg = over(rgb(sv[0]), sv[1], theme === 'dark' ? [0, 0, 0] : [255, 255, 255]);
+    for (const name of k.text) {
+      const c = kit.colours[name][theme] || kit.colours[name].both;
+      const L1 = lum(over(rgb(c[0]), c[1], bg)), L2 = lum(bg);
+      const ratio = (Math.max(L1, L2) + 0.05) / (Math.min(L1, L2) + 0.05);
+      contrastReport.push(`${name} (${theme}) ${ratio.toFixed(2)}:1`);
+      if (ratio < k.min) fail(`${name} in the ${theme} theme stands out from the card by only ${ratio.toFixed(2)}:1; text needs at least ${k.min}:1.`);
+    }
+  }
+}
+
 const sizeTokens = new Map();     // number -> token names
 const addSize = (v, name) => { if (!sizeTokens.has(v)) sizeTokens.set(v, []); sizeTokens.get(v).push(name); };
 for (const [n, v] of Object.entries(kit.space)) addSize(v, n);
@@ -209,6 +230,7 @@ for (const [n, a] of Object.entries(kit.alphas)) idx.push(`| ${n} (strength ${a.
 idx.push('', '## Sizes and where they are used', '', 'One number can serve several sizes; each line lists every place that number appears.', '', '| Size | Value | Used at |', '| --- | --- | --- |');
 for (const [n, v] of [...Object.entries(kit.space), ...Object.entries(kit.text).map(([k, t]) => [k, t.px]), ...Object.entries(kit.sizes).map(([k, s]) => [k, s.px])])
   idx.push(`| ${n} | ${v} | ${linesOf(sizeUse.get(v))} |`);
+idx.push('', '## Text contrast against the card', '', contrastReport.map((r) => '- ' + r).join('\n'));
 idx.push('', '## Not measured, on purpose', '', '| Class | Why | Colours seen |', '| --- | --- | --- |');
 for (const [cls, why] of Object.entries(measure['not-ui'])) idx.push(`| ${cls} | ${why} | ${skipped.has(cls) ? skipped.get(cls).length : 0} |`);
 idx.push('');
@@ -222,6 +244,7 @@ for (const [file, text] of [['tokens.css', css.join('\n')], ['KIT-INDEX.md', idx
 // ---------------------------------------------------------------- report
 const measured = lines.filter((l) => ['all', 'colours'].includes(mode(l.cls))).length;
 console.log(`Measured ${measured} lines in ${[...classes].filter((c) => ['all', 'colours'].includes(mode(c))).length} classes; ${kit.parts.length} kit parts; skipped on purpose: ${Object.keys(measure['not-ui']).length} classes that draw no app UI.`);
+console.log('Text contrast: ' + contrastReport.join(', '));
 if (failures.length) {
   console.log(`\nFAILED: ${failures.length} problem(s)\n`);
   for (const f of failures) console.log(' - ' + f);

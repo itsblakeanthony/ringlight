@@ -14,7 +14,7 @@ const TODAY = {
 
 function kitFrom(v) {
   const g = (k) => v.dark[k], l = (k) => v.light[k] ?? v.dark[k], n = (k) => parseFloat(v.dark[k]);
-  const pal = (f) => ({ surface:f('--color-surface'), text:f('--color-text'), muted:f('--color-muted'), disabled:f('--color-disabled'), border:f('--color-line'), line:f('--color-line'), hover:f('--color-hover'), pressed:f('--color-pressed'), action:f('--color-action'), on:f('--color-on'), off:f('--color-off'), iconOff:f('--color-off'), danger:f('--color-danger') });
+  const pal = (f) => ({ knobPressed:f('--color-knob-pressed'), surface:f('--color-surface'), text:f('--color-text'), muted:f('--color-muted'), disabled:f('--color-disabled'), border:f('--color-line'), line:f('--color-line'), hover:f('--color-hover'), pressed:f('--color-pressed'), action:f('--color-action'), on:f('--color-on'), off:f('--color-off'), iconOff:f('--color-off'), danger:f('--color-danger') });
   return {
     dark: pal(g), light: pal(l),
     f: { title:n('--text-title'), body:n('--text-body'), semi:n('--text-body'), small:n('--text-note'), tiny:n('--text-note') },
@@ -42,11 +42,11 @@ function toggle(parent, x, y, on, enabled, C) {
   t.appendChild(el('div', `position:absolute;top:2px;left:${on?20:2}px;width:18px;height:18px;border-radius:50%;background:#fff;${enabled?'':'opacity:.6;'}box-shadow:0 1px 1px rgba(0,0,0,.15)`));
   parent.appendChild(t); return t;
 }
-function slider(parent, x0, x1, cy, value, cfg, C) {
+function slider(parent, x0, x1, cy, value, cfg, C, pressed) {
   const a = x0 + cfg.kw/2, b = x1 - cfg.kw/2, kx = a + (b-a)*value/100;
   parent.appendChild(el('div', `position:absolute;left:${x0}px;top:${cy-cfg.th/2}px;width:${x1-x0}px;height:${cfg.th}px;border-radius:${cfg.th}px;background:${C.off}`));
   parent.appendChild(el('div', `position:absolute;left:${x0}px;top:${cy-cfg.th/2}px;width:${kx-x0}px;height:${cfg.th}px;border-radius:${cfg.th}px;background:${C.action}`));
-  parent.appendChild(el('div', `position:absolute;left:${kx-cfg.kw/2}px;top:${cy-cfg.kh/2}px;width:${cfg.kw}px;height:${cfg.kh}px;border-radius:${cfg.kh}px;background:#fff;border:1px solid rgba(0,0,0,.16);box-sizing:border-box;box-shadow:0 1px 0 rgba(0,0,0,.24)`));
+  parent.appendChild(el('div', `position:absolute;left:${kx-cfg.kw/2}px;top:${cy-cfg.kh/2}px;width:${cfg.kw}px;height:${cfg.kh}px;border-radius:${cfg.kh}px;background:${pressed && C.knobPressed ? C.knobPressed : '#fff'};border:1px solid rgba(0,0,0,.16);box-sizing:border-box;box-shadow:0 1px 0 rgba(0,0,0,.24)`));
 }
 function tempSlider(parent, x0, x1, cy, value, C) {
   const th = 20, a = x0 + th/2, b = x1 - th/2, kx = a + (b-a)*value/100;
@@ -62,7 +62,8 @@ function rowOption(root, T, C, y, id, label, note, sel, en, state) { const h = T
   if (state) hoverFill(root, W, y, h, state==='pressed'?C.pressed:C.hover, T.radiusSmall[0]);
   if (sel) svgAt(root, pad+5, y+h/2-5.5, 11, 11, ICON.check(en?C.text:C.disabled), 0, 0);
   txt(root, label, f.body, en?C.text:C.disabled, pad+28, y, h); if (note) txt(root, note, f.small, C.muted, pad+28+measure(label, f.body)+8, y, h); return h; }
-function rowSwitch(root, T, C, y, label, note, on, en) { const pad = 16, W = 312, f = T.f, h = note ? T.row.swNote : T.row.sw;
+function rowSwitch(root, T, C, y, label, note, on, en, state) { const pad = 16, W = 312, f = T.f, h = note ? T.row.swNote : T.row.sw;
+  if (state && en) hoverFill(root, W, y, h, state==='pressed'?C.pressed:C.hover, T.radiusSmall[0]);
   if (note) { txt(root, label, f.body, en?C.text:C.disabled, pad, y+6-1, 18); txt(root, note, f.tiny, C.muted, pad, y+25-1, 16); } else txt(root, label, f.body, en?C.text:C.disabled, pad, y, h);
   toggle(root, W-pad-40, y+(h-22)/2, on, en, C); return h; }
 function rowDisclosure(root, T, C, y, label, value, open, state, valueKey) { const pad = 16, W = 312, f = T.f, h = T.row.disc;
@@ -95,7 +96,7 @@ function card(T, o) {
     txt(root, 'Schedule', f.body, C.text, pad, y, h); const v = 'Sunset to sunrise', vc = C[T.schedValue];
     txt(root, v, f.body, vc, W-pad-22-measure(v, f.body), y, h); svgAt(root, W-pad-7-6, y+h/2-6, 12, 12, ICON.chev(vc, 5, o.sched?1:0, 1.6)); M('sched', y, h); y += h;
     if (o.sched) {
-      radio('w0','Always',null,false,true); radio('w1','In low light','needs a light sensor',false,false); radio('w2','Sunset to sunrise',null,true,true); radio('w3','Set hours',null,false,true);
+      radio('w0','Always',null,false,true); if (o.lowLight !== 'hidden') radio('w1','In low light','needs a light sensor',false,false); radio('w2','Sunset to sunrise',null,true,true); radio('w3','Set hours',null,false,true);
       h = R.note; txt(root, 'Sunset 15:58, sunrise 07:36', f.tiny, C.muted, pad+28, y, h); txt(root, 'London', f.tiny, C.muted, W-pad-measure('London', f.tiny), y, h); M('note', y, h); y += h;
       h = R.step; txt(root, 'Start early, end late by', f.small, C.muted, pad+28, y, h); stepper(root, W-pad-(18+38+18)+6, y, h, '30 min', C, f, st('step')); M('step', y, h); y += h; y += 4;
     }
@@ -110,10 +111,11 @@ function card(T, o) {
     sw('recede', 'Recede from pointer', null, true, true);
     sw('capture', 'Hide from screen sharing', 'Also hidden from screenshots', true, true);
     sw('startup', 'Start with Windows', null, false, true);
+    if (o.screenOpen) { const y0 = y; y += rowDisclosure(root, T, C, y, 'Screen', 'Main screen', true, null, 'action'); y += rowOption(root, T, C, y, 's0', 'Main screen', '2560 × 1440', true, true); y += rowOption(root, T, C, y, 's1', 'Screen 2', '1920 × 1080', false, true); M('screen', y0, T.row.disc); y += 4; } else {
     h = R.screen; if (st('screen')) hoverFill(root, W, y, h, C.hover, T.radiusSmall[0]); txt(root, 'Screen', f.body, C.text, pad, y, h); const sv = 'Main screen', sc = C[T.screenValue];
     if (T.screenValue === T.schedValue) { txt(root, sv, f.body, sc, W-pad-22-measure(sv, f.body), y, h); svgAt(root, W-pad-7-6, y+h/2-6, 12, 12, ICON.chev(sc, 5, 0, 1.6)); }
     else { txt(root, sv, f.body, sc, W-pad-14-measure(sv, f.body), y, h); svgAt(root, W-pad-5-6, y+h/2-6, 12, 12, ICON.chev(sc, 4, 0, 1.5)); }
-    M('screen', y, h); y += h; y += 4;
+    M('screen', y, h); y += h; y += 4; }
   }
   div();
   h = R.footer; txt(root, 'Ctrl+Alt+L turns it on or off', f.tiny, C.muted, pad, y, h); const qw = measure('Quit', f.semi);
@@ -122,13 +124,13 @@ function card(T, o) {
   root.style.height = Math.ceil(y) + 'px';
   root._marks = marks; return root;
 }
-function stepper(parent, x, y, h, value, C, f, hot) {
+function stepper(parent, x, y, h, value, C, f, hot, limit) {
   const cw = 18, tw = measure(value, f.body), vw = Math.max(tw, 34) + 4;
   if (hot) parent.appendChild(el('div', `position:absolute;left:${x+cw+vw}px;top:${y+4}px;width:${cw}px;height:${h-8}px;border-radius:5px;background:${hot==='pressed'&&C.pressed?C.pressed:C.hover}`));
-  svgAt(parent, x, y, cw, h, ICON.chev(C.action, 4, 2, 1.5)); txt(parent, value, f.body, C.text, x+cw+(vw-tw)/2, y, h); svgAt(parent, x+cw+vw, y, cw, h, ICON.chev(C.action, 4, 0, 1.5));
+  svgAt(parent, x, y, cw, h, ICON.chev(limit==='-'?C.disabled:C.action, 4, 2, 1.5)); txt(parent, value, f.body, C.text, x+cw+(vw-tw)/2, y, h); svgAt(parent, x+cw+vw, y, cw, h, ICON.chev(limit==='+'?C.disabled:C.action, 4, 0, 1.5));
 }
 let _m; function measure(t, size, w) { _m = _m || document.createElement('canvas').getContext('2d'); _m.font = `${w||400} ${size}px 'Segoe UI','Inter',system-ui,sans-serif`; return _m.measureText(t).width; }
 
-function pill(hot) { const p = el('div', `position:relative;width:48px;height:22px;border-radius:11px;background:rgba(22,22,26,${hot?.89:.66})`); svgAt(p, 0, 0, 48, 22, ICON.sun('rgba(255,255,255,.96)', 3.3, 1.65)); return p; }
+function pill(hot) { const p = el('div', `position:relative;width:48px;height:22px;border-radius:11px;background:rgba(22,22,26,${hot==='pressed'?1:hot?.89:.66})`); svgAt(p, 0, 0, 48, 22, ICON.sun('rgba(255,255,255,.96)', 3.3, 1.65)); return p; }
 function badge(n, color) { return el('div', `width:22px;height:22px;border-radius:50%;background:${color||'#E0464E'};color:#fff;font:700 12px/22px system-ui,sans-serif;text-align:center;flex:none`, String(n)); }
 function withMarks(c, side) { const wrap = el('div', 'position:relative;display:inline-block'); wrap.appendChild(c); document.body.appendChild(wrap); for (const [n, y] of c._marks) { const b = badge(n); b.style.cssText += `;position:absolute;top:${y-11}px;${side==='left'?'left:-32px':'right:-32px'}`; wrap.appendChild(b); } return wrap; }

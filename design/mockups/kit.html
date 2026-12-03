@@ -41,17 +41,18 @@ ${row('--ringlight-glow', V.dark['--ringlight-glow'], null, 'Icon ring; tray ico
 ${row('--ringlight-amber', V.dark['--ringlight-amber'], null, 'Tray icon on a light taskbar only')}
 <div style="font:600 12px Inter;color:#888;margin:14px 0 8px">CONTROLS (left half dark theme, right half light theme)</div>
 ${C('--color-surface','The controls card')}
-${row('--color-pill', V.dark['--color-pill'], V.dark['--color-pill-hover'], 'The sun pill (normal, hover). Dark in both themes')}
+${row('--color-pill', V.dark['--color-pill'], V.dark['--color-pill-pressed'], 'The sun pill (normal; hover and pressed are darker). Dark in both themes')}
 ${C('--color-text','Names of things')}
-${C('--color-muted','Notes, and values you can\'t click')}
+${C('--color-muted','Notes, and values you can\'t click (light theme darker, 4.9:1)', true)}
 ${C('--color-disabled','Anything you can\'t use right now (was the same grey as notes)', true)}
 ${C('--color-line','Card edge and dividers (was two colours)', true)}
 ${C('--color-hover','Pointer is over a row or button')}
 ${C('--color-pressed','Button is held down', true)}
-${C('--color-action','A value you can change: slider fill, arrows, clickable values')}
+${C('--color-action','A value you can change: slider fill, arrows, clickable values (darker for 4.5:1 contrast)', true)}
 ${C('--color-on','The light or a switch is on')}
 ${C('--color-off','The light or a switch is off; empty slider track (was two greys)', true)}
 ${C('--color-danger','Quit only')}
+${row('--color-knob-pressed', V.dark['--color-knob-pressed'], null, 'A slider knob while it is held or dragged', true)}
 </div>`;
 
 const sp = [1,2,3,4,5,6].map(i => { const v = V.dark['--space-'+i]; return `<div style="display:flex;gap:10px;align-items:center;font-size:12px;margin-bottom:5px"><code style="width:70px">space-${i}</code><div class="bar" style="width:${parseFloat(v)*4}px"></div>${v}</div>`; }).join('');
@@ -73,21 +74,24 @@ const dk = el('div', '', ''); dk.className = 'dk'; parts.appendChild(dk); c3.app
 const P = (cap, items) => { const p = el('div'); p.className = 'part'; p.innerHTML = `<div class="cap">${cap}</div>`; const s = el('div'); s.className = 'states'; for (const [lab, node] of items) { const st = el('div'); st.className = 'st'; st.appendChild(node); st.appendChild(el('div', '', lab)); s.appendChild(st); } p.appendChild(s); dk.appendChild(p); };
 const D = KIT.dark;
 const tog = (on, en) => { const r = el('div', 'position:relative;width:40px;height:22px'); toggle(r, 0, 0, on, en, D); return r; };
-P('Sun pill<br>48×22, the one HUD piece', [['normal', pill(false)], ['hover', pill(true)]]);
+P('Sun pill<br>48×22, the one HUD piece', [['normal', pill(false)], ['hover', pill(true)], ['pressed NEW', pill('pressed')]]);
 P('Switch 40×22', [['off', tog(false, true)], ['on', tog(true, true)], ['disabled off', tog(false, false)], ['disabled on', tog(true, false)]]);
-P('Slider <span class="new">NEW</span><br>one size for Brightness and Dim', [['', strip(KIT, 'dark', 36, (r) => slider(r, 16, 296, 18, 55, KIT.bright, D), 312)]]);
+P('Slider <span class="new">NEW</span><br>one size for Brightness and Dim', [['normal', strip(KIT, 'dark', 36, (r) => slider(r, 16, 296, 18, 55, KIT.bright, D), 312)], ['pressed NEW', strip(KIT, 'dark', 36, (r) => slider(r, 16, 296, 18, 55, KIT.bright, D, true), 312)]]);
 P('Colour slider', [['', strip(KIT, 'dark', 36, (r) => tempSlider(r, 16, 296, 18, 30, D), 312)]]);
 P('Option row', [['chosen', strip(KIT, 'dark', 28, (r, C) => rowOption(r, KIT, C, 0, 'a', 'Automatically', 'when your camera is on', true, true), 312)],
   ['hover', strip(KIT, 'dark', 28, (r, C) => rowOption(r, KIT, C, 0, 'a', 'Manually', null, false, true, 'hover'), 312)],
   ['pressed NEW', strip(KIT, 'dark', 28, (r, C) => rowOption(r, KIT, C, 0, 'a', 'Manually', null, false, true, 'pressed'), 312)],
-  ['disabled NEW', strip(KIT, 'dark', 28, (r, C) => rowOption(r, KIT, C, 0, 'a', 'In low light', 'needs a light sensor', false, false), 312)]]);
+  ['disabled, with why NEW', strip(KIT, 'dark', 28, (r, C) => rowOption(r, KIT, C, 0, 'a', 'In low light', 'needs a light sensor', false, false), 312)]]);
 P('Switch row', [['plain', strip(KIT, 'dark', 36, (r, C) => rowSwitch(r, KIT, C, 0, 'Recede from pointer', null, true, true), 312)],
   ['with note', strip(KIT, 'dark', 48, (r, C) => rowSwitch(r, KIT, C, 0, 'Hide from screen sharing', 'Also hidden from screenshots', true, true), 312)],
+  ['hover NEW', strip(KIT, 'dark', 36, (r, C) => rowSwitch(r, KIT, C, 0, 'Start with Windows', null, false, true, 'hover'), 312)],
+  ['pressed NEW', strip(KIT, 'dark', 36, (r, C) => rowSwitch(r, KIT, C, 0, 'Start with Windows', null, false, true, 'pressed'), 312)],
   ['disabled NEW', strip(KIT, 'dark', 48, (r, C) => rowSwitch(r, KIT, C, 0, 'Boost screen brightness', 'Not supported by this screen', false, false), 312)]]);
 P('Disclosure row <span class="new">NEW</span><br>clickable values always blue (Schedule, Screen)', [['closed', strip(KIT, 'dark', 36, (r, C) => rowDisclosure(r, KIT, C, 0, 'Schedule', 'Sunset to sunrise', false, null, 'action'), 312)],
   ['open, hover', strip(KIT, 'dark', 36, (r, C) => rowDisclosure(r, KIT, C, 0, 'More options', null, true, 'hover'), 312)],
-  ['pressed', strip(KIT, 'dark', 36, (r, C) => rowDisclosure(r, KIT, C, 0, 'Screen', 'Main screen', false, 'pressed', 'action'), 312)]]);
-P('Stepper', [['normal', strip(KIT, 'dark', 28, (r, C) => stepper(r, 8, 0, 28, '30 min', C, KIT.f, null), 96)], ['arrow hover', strip(KIT, 'dark', 28, (r, C) => stepper(r, 8, 0, 28, '30 min', C, KIT.f, 'hover'), 96)], ['arrow pressed NEW', strip(KIT, 'dark', 28, (r, C) => stepper(r, 8, 0, 28, '30 min', C, KIT.f, 'pressed'), 96)]]);
+  ['pressed', strip(KIT, 'dark', 36, (r, C) => rowDisclosure(r, KIT, C, 0, 'Screen', 'Main screen', false, 'pressed', 'action'), 312)],
+  ['Screen open NEW', strip(KIT, 'dark', 92, (r, C) => { let y = rowDisclosure(r, KIT, C, 0, 'Screen', 'Main screen', true, null, 'action'); y += rowOption(r, KIT, C, y, 's0', 'Main screen', '2560 × 1440', true, true); rowOption(r, KIT, C, y, 's1', 'Screen 2', '1920 × 1080', false, true); }, 312)]]);
+P('Stepper', [['normal', strip(KIT, 'dark', 28, (r, C) => stepper(r, 8, 0, 28, '30 min', C, KIT.f, null), 96)], ['arrow hover', strip(KIT, 'dark', 28, (r, C) => stepper(r, 8, 0, 28, '30 min', C, KIT.f, 'hover'), 96)], ['arrow pressed NEW', strip(KIT, 'dark', 28, (r, C) => stepper(r, 8, 0, 28, '30 min', C, KIT.f, 'pressed'), 96)], ['at its limit NEW', strip(KIT, 'dark', 28, (r, C) => stepper(r, 8, 0, 28, '0 min', C, KIT.f, null, '-'), 96)]]);
 const quit = (st) => strip(KIT, 'dark', 36, (r, C) => { const qw = measure('Quit', KIT.f.body); if (st) r.appendChild(el('div', `position:absolute;left:${80-qw-10-10}px;top:6px;width:${qw+20}px;height:24px;border-radius:6px;background:${st==='pressed'?C.pressed:C.hover}`)); txt(r, 'Quit', KIT.f.body, C.danger, 80-qw-10, 0, 36, 600); }, 80);
 P('Quit<br>the only button', [['normal', quit()], ['hover', quit('hover')], ['pressed NEW', quit('pressed')]]);
 P('Heading, note, divider', [['', strip(KIT, 'dark', 64, (r, C) => { txt(r, 'Turn Edge Light On', KIT.f.body, C.text, 16, 0, 36, 600); r.appendChild(el('div', `position:absolute;left:16px;top:38px;width:280px;height:1px;background:${C.line}`)); txt(r, 'Sunset 15:58, sunrise 07:36', KIT.f.small, C.muted, 16, 42, 20); }, 312)]]);
@@ -98,7 +102,7 @@ P('Icons', [['sun', (() => { const r = el('div', 'position:relative;width:20px;h
 const bottom = el('div', 'display:flex;gap:22px;margin-top:22px');
 const cards = el('div', 'background:#fff;border-radius:14px;padding:20px 22px'); cards.innerHTML = `<h2>${B(6)} The card (a pop up), built only from the parts above</h2>`;
 const pair = el('div', 'display:flex;gap:24px;padding:24px;border-radius:12px;background:linear-gradient(135deg,#1B1D23 50%,#C9D0DB 50%)');
-pair.appendChild(card(KIT, { theme:'dark', sched:true, more:true })); pair.appendChild(card(KIT, { theme:'light', sched:false, more:true, on:false })); cards.appendChild(pair);
+pair.appendChild(card(KIT, { theme:'dark', sched:false, more:true, screenOpen:true })); pair.appendChild(card(KIT, { theme:'light', sched:true, more:false, on:false })); cards.appendChild(pair);
 const layers = el('div', 'background:#fff;border-radius:14px;padding:20px 22px;width:520px'); layers.innerHTML = `<h2>${B(7)} What sits on top of what</h2>
 <svg width="520" height="300" style="font:12px Inter">
 <rect x="10" y="10" width="440" height="270" rx="34" fill="none" stroke="#FFE0B3" stroke-width="26"/>
