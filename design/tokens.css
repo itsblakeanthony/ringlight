@@ -1,0 +1,92 @@
+/* RingLight design kit tokens. GENERATED from design/tokens.json by design/kit.mjs: do not edit by hand.
+   Sizes are pixels at 100% scaling. The website reads --ringlight-warm, --ringlight-cool and --ringlight-glow. */
+:root {
+  --ringlight-warm: #FFBA5E;  /* Warm end of the colour slider (website: RingLight's page colour) */
+  --ringlight-cool: #C8DCFE;  /* Cool end of the colour slider (website) */
+  --ringlight-glow: #FFF0D4;  /* The icon's ring, and the tray icon on a dark taskbar (website) */
+  --ringlight-amber: #B06800;  /* The tray icon on a light taskbar only */
+  --ringlight-slider: linear-gradient(90deg, #FFBA5E 0%, #FFD6A1 20%, #FFE1BB 30%, #FFEBD2 37%, #FFF4E6 41%, #FFFFFF 47%, #FCFDFF 52%, #F3F7FD 60%, #EAF1FE 70%, #DEE9FC 80%, #CEE0FE 90%, #C8DCFE 100%);
+  --color-surface: rgba(32, 32, 36, 0.988);  /* The controls card */
+  --color-pill: rgba(22, 22, 26, 0.659);  /* The sun pill. Dark in both themes, because it sits on the light */
+  --color-pill-hover: rgba(22, 22, 26, 0.894);  /* The sun pill while the pointer is over it */
+  --color-pill-icon: rgba(255, 255, 255, 0.961);  /* The sun on the pill */
+  --color-on-fill: #FFFFFF;  /* An icon on a coloured fill (the sun on the power icon) */
+  --color-text: #FFFFFF;  /* Names of things */
+  --color-muted: rgba(235, 235, 245, 0.62);  /* Notes, and values you can't click */
+  --color-disabled: rgba(235, 235, 245, 0.302);  /* Anything you can't use right now */
+  --color-line: rgba(255, 255, 255, 0.149);  /* The card's edge and dividers */
+  --color-hover: rgba(255, 255, 255, 0.086);  /* The pointer is over a row or button */
+  --color-pressed: rgba(255, 255, 255, 0.157);  /* A row or button is held down */
+  --color-action: #0A84FF;  /* A value you can change: slider fill, arrows, clickable values */
+  --color-on: #30D158;  /* The light, or a switch, is on */
+  --color-off: #4A4A50;  /* The light, or a switch, is off; the empty part of a slider */
+  --color-danger: #FF6961;  /* Quit only */
+  --color-knob: #FFFFFF;  /* Slider and switch knobs */
+  --color-knob-edge: rgba(0, 0, 0, 0.157);  /* The thin edge round a plain slider knob */
+  --color-knob-shadow: rgba(0, 0, 0, 0.235);  /* The shadow under a plain slider knob */
+  --color-colour-knob-edge: rgba(0, 0, 0, 0.18);  /* The thin edge round the colour slider knob */
+  --color-colour-knob-shadow: rgba(0, 0, 0, 0.275);  /* The shadow under the colour slider knob */
+  --color-card-shadow: rgba(0, 0, 0, 0.251);  /* The darkest point of the card's shadow */
+  --color-clear: rgba(0, 0, 0, 0);  /* Nothing: the see-through background of the ring, pill, card and tray icon */
+  --space-1: 2px;
+  --space-2: 4px;
+  --space-3: 8px;
+  --space-4: 12px;
+  --space-5: 16px;
+  --space-6: 24px;
+  --text-title: 15px;  /* The Edge Light title */
+  --text-body: 13px;  /* Row names, values, section headings (semibold), Quit (semibold) */
+  --text-note: 12px;  /* Notes under or beside a row, the subtitle, the shortcut line */
+  --card-width: 312px;  /* Width of the controls card */
+  --card-shadow: 24px;  /* How far the card's shadow spreads */
+  --radius-card: 14px;  /* Corners of the controls card */
+  --radius-small: 6px;  /* Corners of hover and pressed fills */
+  --row-note: 20px;  /* A line of note text */
+  --row-option: 28px;  /* Option rows and stepper rows */
+  --row: 36px;  /* Switch, disclosure, slider and heading rows, and the footer */
+  --row-tall: 48px;  /* A switch row with a note */
+  --row-header: 56px;  /* The Edge Light row */
+  --indent-option: 28px;  /* Option text sits this far right of the row's edge, leaving room for the tick */
+  --icon-column: 36px;  /* Sliders start this far right of the row's edge, leaving room for their icon */
+  --power-icon: 30px;  /* The round power icon in the Edge Light row */
+  --switch-w: 40px;  /* Switch width */
+  --switch-h: 22px;  /* Switch height */
+  --slider-track: 5px;  /* Thickness of a plain slider's track */
+  --slider-knob-w: 22px;  /* Plain slider knob width */
+  --slider-knob-h: 15px;  /* Plain slider knob height */
+  --dim-slider-length: 130px;  /* Length of the Dim slider, which shares its row with a label */
+  --colour-track: 20px;  /* Height of the colour slider, and its round knob */
+  --colour-knob-inner: 15px;  /* The chosen colour shown inside the colour knob */
+  --stepper-arrow: 18px;  /* Width of each stepper arrow's click area */
+  --stepper-value: 34px;  /* Narrowest a stepper's value can be */
+  --pill-w: 48px;  /* Sun pill width */
+  --pill-h: 22px;  /* Sun pill height */
+  --ring-margin: 4px;  /* Gap between the ring and the screen edge */
+  --recede-hole: 150px;  /* Smallest radius of the clear area around the pointer */
+  --recede-hole-extra: 70px;  /* Added to the clear area around the pointer, beyond 0.9 of the ring's width */
+  --tick: 11px;  /* The tick on a chosen option */
+  --chevron-row: 5px;  /* Arrow on a disclosure row (half its height) */
+  --chevron-stepper: 4px;  /* Arrow on a stepper (half its height) */
+  --stroke-icon: 1.3px;  /* Line width of the small slider icons */
+  --stroke-chevron-stepper: 1.5px;  /* Line width of stepper arrows */
+  --stroke-chevron-row: 1.6px;  /* Line width of disclosure row arrows */
+  --stroke-tick: 1.8px;  /* Line width of the tick */
+  --sun-small: 2.7px;  /* Centre radius of the small sun beside the brightness slider */
+  --tray-stroke: 5px;  /* Ring thickness of the tray icon (in a 32 px icon) */
+  --font: "Segoe UI", system-ui, sans-serif;
+}
+@media (prefers-color-scheme: light) {
+  :root {
+    --color-surface: rgba(246, 246, 248, 0.988);
+    --color-text: #1C1C1E;
+    --color-muted: rgba(60, 60, 67, 0.588);
+    --color-disabled: rgba(60, 60, 67, 0.302);
+    --color-line: rgba(0, 0, 0, 0.129);
+    --color-hover: rgba(0, 0, 0, 0.063);
+    --color-pressed: rgba(0, 0, 0, 0.11);
+    --color-action: #007AFF;
+    --color-on: #34C759;
+    --color-off: #D0D0D6;
+    --color-danger: #D70015;
+  }
+}

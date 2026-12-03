@@ -1,0 +1,113 @@
+<!doctype html><html><head><meta charset="utf-8"><script src="card.js"></script>
+<style>
+body{margin:0;background:#E9E9EC;font-family:Inter,system-ui,sans-serif;color:#1C1C1E}
+.page{padding:36px 40px;display:inline-block}
+h1{font-size:28px;margin:0 0 4px} .sub{color:#555;font-size:15px;margin-bottom:22px;max-width:1500px}
+h2{font-size:17px;margin:0 0 12px;display:flex;gap:10px;align-items:center}
+.box{background:#fff;border-radius:14px;padding:20px 22px}
+.grid{display:grid;gap:22px}
+.sw{display:flex;gap:12px;align-items:center;margin-bottom:9px;font-size:13px;line-height:1.3}
+.chip{width:64px;height:34px;border-radius:8px;display:flex;overflow:hidden;box-shadow:0 0 0 1px rgba(0,0,0,.12);flex:none}
+.chip div{flex:1}
+code{font:12px 'JetBrains Mono',monospace;color:#444}
+.new{background:#FFE7A3;color:#6B4B00;font:700 10px Inter;padding:2px 6px;border-radius:4px;margin-left:6px;vertical-align:1px}
+.dk{background:#1B1D23;border-radius:12px;padding:18px;color:#ccc;font-size:12px}
+.part{display:flex;gap:16px;align-items:center;margin-bottom:12px} .part .cap{width:120px;font-size:12px;color:#aab;line-height:1.3}
+.states{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.st{display:flex;flex-direction:column;gap:5px;align-items:center;font-size:11px;color:#99a}
+.bar{height:14px;background:#0A84FF;border-radius:3px}
+</style></head><body><div class="page">
+<h1>RingLight design kit</h1>
+<div class="sub">Every part below is drawn from the kit tokens (design/tokens.json) by one template. Yellow <span class="new">NEW</span> tags are changes from the app as it was before the kit. Sizes are at 100% Windows scaling.</div>
+<div class="grid" style="grid-template-columns:560px 520px 760px">
+ <div class="grid">
+  <div class="box"><h2>${badge(1)}</h2></div>
+ </div>
+</div></div>
+<script>
+const KIT = kitFrom(window.KITVARS); const V = window.KITVARS;
+const B = (n) => badge(n, '#1C1C1E').outerHTML;
+const chip = (d, l) => `<div class="chip"><div style="background:${d}"></div>${l?`<div style="background:${l}"></div>`:''}</div>`;
+const row = (name, d, l, meaning, isNew) => `<div class="sw">${chip(d, l)}<div><code>${name}</code>${isNew?'<span class="new">NEW</span>':''}<br>${meaning}</div></div>`;
+const lightVal = (k) => V.light[k] ?? V.dark[k];
+const C = (k, m, n) => row(k, V.dark[k], V.light[k] ? V.light[k] : null, m, n);
+
+const colours = `<div class="box"><h2>${B(1)} Colours: one job each</h2>
+<div style="font:600 12px Inter;color:#888;margin:4px 0 8px">THE LIGHT (ring, colour slider, brand, website). Never used on controls.</div>
+<div style="height:18px;border-radius:9px;background:${GRAD};margin-bottom:10px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.1)"></div>
+${row('--ringlight-warm', V.dark['--ringlight-warm'], null, 'Warm end of the colour slider')}
+${row('--ringlight-cool', V.dark['--ringlight-cool'], null, 'Cool end of the colour slider')}
+${row('--ringlight-glow', V.dark['--ringlight-glow'], null, 'Icon ring; tray icon on a dark taskbar (was #FFE4B0)', true)}
+${row('--ringlight-amber', V.dark['--ringlight-amber'], null, 'Tray icon on a light taskbar only')}
+<div style="font:600 12px Inter;color:#888;margin:14px 0 8px">CONTROLS (left half dark theme, right half light theme)</div>
+${C('--color-surface','The controls card')}
+${row('--color-pill', V.dark['--color-pill'], V.dark['--color-pill-hover'], 'The sun pill (normal, hover). Dark in both themes')}
+${C('--color-text','Names of things')}
+${C('--color-muted','Notes, and values you can\'t click')}
+${C('--color-disabled','Anything you can\'t use right now (was the same grey as notes)', true)}
+${C('--color-line','Card edge and dividers (was two colours)', true)}
+${C('--color-hover','Pointer is over a row or button')}
+${C('--color-pressed','Button is held down', true)}
+${C('--color-action','A value you can change: slider fill, arrows, clickable values')}
+${C('--color-on','The light or a switch is on')}
+${C('--color-off','The light or a switch is off; empty slider track (was two greys)', true)}
+${C('--color-danger','Quit only')}
+</div>`;
+
+const sp = [1,2,3,4,5,6].map(i => { const v = V.dark['--space-'+i]; return `<div style="display:flex;gap:10px;align-items:center;font-size:12px;margin-bottom:5px"><code style="width:70px">space-${i}</code><div class="bar" style="width:${parseFloat(v)*4}px"></div>${v}</div>`; }).join('');
+const tx = [['title','Edge Light',600],['body','Start with Windows',400],['body','Turn Edge Light On (semibold)',600],['note','Also hidden from screenshots',400]].map(([k,t,w]) => `<div style="display:flex;gap:12px;align-items:baseline;margin-bottom:6px"><code style="width:90px">text-${k} ${V.dark['--text-'+k]}</code><span style="font:${w} ${parseFloat(V.dark['--text-'+k])*1.5}px Inter">${t}</span></div>`).join('');
+const rows = [['row-note','A line of note text'],['row-option','Option rows, stepper rows'],['row','Switch, disclosure, slider rows, headings, footer'],['row-tall','A switch row with a note'],['row-header','The Edge Light row']].map(([k,m]) => `<div style="display:flex;gap:10px;align-items:center;font-size:12px;margin-bottom:5px"><code style="width:96px">${k}</code><div style="width:40px;height:${parseFloat(V.dark['--'+k])}px;background:#DDE6F5;border:1px solid #9AB;box-sizing:border-box"></div>${V.dark['--'+k]}: ${m}</div>`).join('');
+const scale = `<div class="box"><h2>${B(2)} Spacing: six sizes only</h2>${sp}<div style="font-size:12px;color:#666;margin-top:6px">Today's 5, 6, 7, 10, 11, 14, 18, 20, 22 and 28 px gaps move to the nearest of these.</div></div>
+<div class="box"><h2>${B(3)} Text: three sizes, two weights <span class="new">NEW</span></h2>${tx}<div style="font-size:12px;color:#666">Shown 1.5× larger. Font: Segoe UI and Segoe UI Semibold. Notes were 11 and 12, now all 12.</div></div>
+<div class="box"><h2>${B(4)} Row heights <span class="new">NEW</span></h2>${rows}<div style="font-size:12px;color:#666;margin-top:6px">Today's 30, 34, 38 and 40 px rows become 36. Card 312 wide, corners 14 (card) and 6 (hover and pressed fills).</div></div>`;
+
+const page = document.querySelector('.grid'); page.innerHTML = '';
+const c1 = el('div', 'display:grid;gap:22px;align-content:start'); c1.innerHTML = colours;
+const c2 = el('div', 'display:grid;gap:22px;align-content:start'); c2.innerHTML = scale;
+const c3 = el('div', 'display:grid;gap:22px;align-content:start');
+page.append(c1, c2, c3);
+
+// parts
+const parts = el('div', 'background:#fff;border-radius:14px;padding:20px 22px'); parts.innerHTML = `<h2>${B(5)} Standard parts and their states (dark theme)</h2>`;
+const dk = el('div', '', ''); dk.className = 'dk'; parts.appendChild(dk); c3.appendChild(parts);
+const P = (cap, items) => { const p = el('div'); p.className = 'part'; p.innerHTML = `<div class="cap">${cap}</div>`; const s = el('div'); s.className = 'states'; for (const [lab, node] of items) { const st = el('div'); st.className = 'st'; st.appendChild(node); st.appendChild(el('div', '', lab)); s.appendChild(st); } p.appendChild(s); dk.appendChild(p); };
+const D = KIT.dark;
+const tog = (on, en) => { const r = el('div', 'position:relative;width:40px;height:22px'); toggle(r, 0, 0, on, en, D); return r; };
+P('Sun pill<br>48×22, the one HUD piece', [['normal', pill(false)], ['hover', pill(true)]]);
+P('Switch 40×22', [['off', tog(false, true)], ['on', tog(true, true)], ['disabled off', tog(false, false)], ['disabled on', tog(true, false)]]);
+P('Slider <span class="new">NEW</span><br>one size for Brightness and Dim', [['', strip(KIT, 'dark', 36, (r) => slider(r, 16, 296, 18, 55, KIT.bright, D), 312)]]);
+P('Colour slider', [['', strip(KIT, 'dark', 36, (r) => tempSlider(r, 16, 296, 18, 30, D), 312)]]);
+P('Option row', [['chosen', strip(KIT, 'dark', 28, (r, C) => rowOption(r, KIT, C, 0, 'a', 'Automatically', 'when your camera is on', true, true), 312)],
+  ['hover', strip(KIT, 'dark', 28, (r, C) => rowOption(r, KIT, C, 0, 'a', 'Manually', null, false, true, 'hover'), 312)],
+  ['pressed NEW', strip(KIT, 'dark', 28, (r, C) => rowOption(r, KIT, C, 0, 'a', 'Manually', null, false, true, 'pressed'), 312)],
+  ['disabled NEW', strip(KIT, 'dark', 28, (r, C) => rowOption(r, KIT, C, 0, 'a', 'In low light', 'needs a light sensor', false, false), 312)]]);
+P('Switch row', [['plain', strip(KIT, 'dark', 36, (r, C) => rowSwitch(r, KIT, C, 0, 'Recede from pointer', null, true, true), 312)],
+  ['with note', strip(KIT, 'dark', 48, (r, C) => rowSwitch(r, KIT, C, 0, 'Hide from screen sharing', 'Also hidden from screenshots', true, true), 312)],
+  ['disabled NEW', strip(KIT, 'dark', 48, (r, C) => rowSwitch(r, KIT, C, 0, 'Boost screen brightness', 'Not supported by this screen', false, false), 312)]]);
+P('Disclosure row <span class="new">NEW</span><br>clickable values always blue (Schedule, Screen)', [['closed', strip(KIT, 'dark', 36, (r, C) => rowDisclosure(r, KIT, C, 0, 'Schedule', 'Sunset to sunrise', false, null, 'action'), 312)],
+  ['open, hover', strip(KIT, 'dark', 36, (r, C) => rowDisclosure(r, KIT, C, 0, 'More options', null, true, 'hover'), 312)],
+  ['pressed', strip(KIT, 'dark', 36, (r, C) => rowDisclosure(r, KIT, C, 0, 'Screen', 'Main screen', false, 'pressed', 'action'), 312)]]);
+P('Stepper', [['normal', strip(KIT, 'dark', 28, (r, C) => stepper(r, 8, 0, 28, '30 min', C, KIT.f, null), 96)], ['arrow hover', strip(KIT, 'dark', 28, (r, C) => stepper(r, 8, 0, 28, '30 min', C, KIT.f, 'hover'), 96)], ['arrow pressed NEW', strip(KIT, 'dark', 28, (r, C) => stepper(r, 8, 0, 28, '30 min', C, KIT.f, 'pressed'), 96)]]);
+const quit = (st) => strip(KIT, 'dark', 36, (r, C) => { const qw = measure('Quit', KIT.f.body); if (st) r.appendChild(el('div', `position:absolute;left:${80-qw-10-10}px;top:6px;width:${qw+20}px;height:24px;border-radius:6px;background:${st==='pressed'?C.pressed:C.hover}`)); txt(r, 'Quit', KIT.f.body, C.danger, 80-qw-10, 0, 36, 600); }, 80);
+P('Quit<br>the only button', [['normal', quit()], ['hover', quit('hover')], ['pressed NEW', quit('pressed')]]);
+P('Heading, note, divider', [['', strip(KIT, 'dark', 64, (r, C) => { txt(r, 'Turn Edge Light On', KIT.f.body, C.text, 16, 0, 36, 600); r.appendChild(el('div', `position:absolute;left:16px;top:38px;width:280px;height:1px;background:${C.line}`)); txt(r, 'Sunset 15:58, sunrise 07:36', KIT.f.small, C.muted, 16, 42, 20); }, 312)]]);
+P('Icons', [['sun', (() => { const r = el('div', 'position:relative;width:20px;height:20px'); svgAt(r, 0, 0, 20, 20, ICON.sun(D.muted, 2.7, 1.3)); return r; })()], ['colour', (() => { const r = el('div', 'position:relative;width:20px;height:20px'); svgAt(r, 0, 0, 20, 20, ICON.warm(D.muted)); return r; })()], ['tick', (() => { const r = el('div', 'position:relative;width:12px;height:12px'); svgAt(r, 0, 0, 12, 12, ICON.check(D.text), 0, 0); return r; })()], ['chevron', (() => { const r = el('div', 'position:relative;width:12px;height:12px'); svgAt(r, 0, 0, 12, 12, ICON.chev(D.action, 5, 0, 1.6)); return r; })()],
+  ['tray, dark bar NEW', el('div', '', `<svg width="32" height="32" style="background:#202020;border-radius:4px"><rect x="4.5" y="7.5" width="23" height="17" rx="6" fill="none" stroke="${V.dark['--ringlight-glow']}" stroke-width="5"/></svg>`)], ['tray, light bar', el('div', '', `<svg width="32" height="32" style="background:#F3F3F3;border-radius:4px"><rect x="4.5" y="7.5" width="23" height="17" rx="6" fill="none" stroke="${V.dark['--ringlight-amber']}" stroke-width="5"/></svg>`)]]);
+
+// whole card + layers
+const bottom = el('div', 'display:flex;gap:22px;margin-top:22px');
+const cards = el('div', 'background:#fff;border-radius:14px;padding:20px 22px'); cards.innerHTML = `<h2>${B(6)} The card (a pop up), built only from the parts above</h2>`;
+const pair = el('div', 'display:flex;gap:24px;padding:24px;border-radius:12px;background:linear-gradient(135deg,#1B1D23 50%,#C9D0DB 50%)');
+pair.appendChild(card(KIT, { theme:'dark', sched:true, more:true })); pair.appendChild(card(KIT, { theme:'light', sched:false, more:true, on:false })); cards.appendChild(pair);
+const layers = el('div', 'background:#fff;border-radius:14px;padding:20px 22px;width:520px'); layers.innerHTML = `<h2>${B(7)} What sits on top of what</h2>
+<svg width="520" height="300" style="font:12px Inter">
+<rect x="10" y="10" width="440" height="270" rx="34" fill="none" stroke="#FFE0B3" stroke-width="26"/>
+<rect x="258" y="11" width="48" height="22" rx="11" fill="rgba(22,22,26,.66)"/><circle cx="282" cy="22" r="3" fill="#fff"/>
+<rect x="230" y="48" width="104" height="150" rx="10" fill="#202024" stroke="#555"/><text x="282" y="126" fill="#ddd" text-anchor="middle">Controls card</text>
+<rect x="300" y="215" width="130" height="40" rx="6" fill="#2b2b2b"/><text x="365" y="239" fill="#ddd" text-anchor="middle">Windows toast</text>
+<text x="40" y="140" fill="#555">1 Ring: the screen edge,</text><text x="40" y="156" fill="#555">clicks pass through</text>
+<text x="40" y="60" fill="#555">2 Sun pill sits on the ring</text>
+</svg>
+<div style="font-size:13px;line-height:1.5">1 The ring belongs to the screen's edge. 2 The sun pill belongs inside the ring's top band. 3 Only real overlays float on top: the controls card and Windows' own toasts and tray menu. Nothing else is drawn over the screen.</div>`;
+bottom.append(cards, layers); document.querySelector('.page').appendChild(bottom);
+</script></body></html>
