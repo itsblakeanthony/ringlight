@@ -16,17 +16,18 @@
 #
 # Diagnostics:
 #   -Preview <folder>    renders sample pictures to a folder without showing anything on screen
+#   -Test <folder>       runs the automatic tests of the controls; writes tests.txt there, exit code 1 if any fail
 #   -SelfTest <folder>   shows the light on a blank backdrop for a few seconds and records timings
 #   -Capturable          lets screenshots see the light, for this run only
 #   -Quit                asks the running copy to shut down cleanly
 #   -Status              asks the running copy what it is doing and why (mode, schedule, sunset times, camera)
-param([switch]$CompileOnly, [switch]$Capturable, [switch]$Quit, [switch]$Status, [string]$Preview, [string]$SelfTest, [int]$Screen = 0, [switch]$Background)
+param([switch]$CompileOnly, [switch]$Capturable, [switch]$Quit, [switch]$Status, [string]$Preview, [string]$Test, [string]$SelfTest, [int]$Screen = 0, [switch]$Background)
 
 # Run in the background, with no window. Windows gives a PowerShell that is started the ordinary way a window of
 # its own (newer versions of Windows leave it minimised on the taskbar even when it is asked to be hidden), and
 # closing that window would end RingLight. So on an ordinary start the script starts a second copy of itself
 # with no window at all, and this one ends at once. -Background marks that second copy.
-if (-not ($Background -or $CompileOnly -or $Quit -or $Status -or $Preview -or $SelfTest)) {
+if (-not ($Background -or $CompileOnly -or $Quit -or $Status -or $Preview -or $Test -or $SelfTest)) {
     # Already running? Then this start is a request to open its controls. It is passed on from here, because
     # Windows only lets a program the user has just started bring a window to the front.
     try {
@@ -443,15 +444,121 @@ namespace RingLightApp
         }
     }
 
+    // <kit> ---------------------------------------------------------- the design kit
+    // GENERATED from design/tokens.json by "node design/kit.mjs --write". Do not edit by hand: change tokens.json.
+    // Sizes are pixels at 100% scaling: multiply them by the screen's scale. Colours are 0xAARRGGBB.
+    // DESIGN.md says what each one is for.
+    static class Kit
+    {
+        public const string FontRegular = "Segoe UI", FontSemibold = "Segoe UI Semibold";
+        public const float TextTitle = 15f;   // The Edge Light title
+        public const float TextBody = 13f;   // Row names, values, section headings (semibold), Quit (semibold)
+        public const float TextNote = 12f;   // Notes under or beside a row, the subtitle, the shortcut line
+        public const float Space1 = 2f, Space2 = 4f, Space3 = 8f, Space4 = 12f, Space5 = 16f, Space6 = 24f;
+        public const float CardWidth = 312f;   // Width of the controls card
+        public const float CardShadowSpread = 24f;   // How far the card's shadow spreads
+        public const float RadiusCard = 14f;   // Corners of the controls card
+        public const float RadiusSmall = 6f;   // Corners of hover and pressed fills
+        public const float FocusOuter = 2f;   // The keyboard focus outline's outer line (Windows draws it 2 px)
+        public const float FocusInner = 1f;   // The keyboard focus outline's inner line, in the card's colour, so the outline shows on any fill
+        public const float RowNote = 20f;   // A line of note text
+        public const float RowOption = 28f;   // Option rows and stepper rows
+        public const float Row = 36f;   // Switch, disclosure, slider and heading rows, and the footer
+        public const float RowTall = 48f;   // A switch row with a note
+        public const float RowHeader = 56f;   // The Edge Light row
+        public const float IndentOption = 28f;   // Option text sits this far right of the row's edge, leaving room for the tick
+        public const float IconColumn = 36f;   // Sliders start this far right of the row's edge, leaving room for their icon
+        public const float PowerIcon = 30f;   // The round power icon in the Edge Light row
+        public const float SwitchW = 40f;   // Switch width
+        public const float SwitchH = 22f;   // Switch height
+        public const float SliderTrack = 5f;   // Thickness of a plain slider's track
+        public const float SliderKnobW = 22f;   // Plain slider knob width
+        public const float SliderKnobH = 15f;   // Plain slider knob height
+        public const float DimSliderLength = 130f;   // Length of the Dim slider, which shares its row with a label
+        public const float ColourTrack = 20f;   // Height of the colour slider, and its round knob
+        public const float ColourKnobInner = 15f;   // The chosen colour shown inside the colour knob
+        public const float StepperArrow = 28f;   // Each stepper arrow's click area and hover fill, 28 by 28 (Apple's size for a Mac control). The arrow is drawn in its middle
+        public const float StepperValue = 34f;   // Narrowest a stepper's value can be
+        public const float PillW = 48f;   // Sun pill width
+        public const float PillH = 22f;   // Sun pill height
+        public const float RingMargin = 4f;   // Gap between the ring and the screen edge
+        public const float RecedeHole = 150f;   // Smallest radius of the clear area around the pointer
+        public const float RecedeHoleExtra = 70f;   // Added to the clear area around the pointer, beyond 0.9 of the ring's width
+        public const float HaloMin = 6f;   // Softness of the ring's glow at its least (it grows with the ring's width)
+        public const float HaloMax = 22f;   // Softness of the ring's glow at its most
+        public const float Tick = 11f;   // The tick on a chosen option
+        public const float ChevronRow = 5f;   // Arrow on a disclosure row (half its height)
+        public const float ChevronStepper = 4f;   // Arrow on a stepper (half its height)
+        public const float StrokeIcon = 1.3f;   // Line width of the small slider icons
+        public const float StrokeChevronStepper = 1.5f;   // Line width of stepper arrows
+        public const float StrokeChevronRow = 1.6f;   // Line width of disclosure row arrows
+        public const float StrokeTick = 1.8f;   // Line width of the tick
+        public const float SunSmall = 2.7f;   // Centre radius of the small sun beside the brightness slider
+        public const float TrayStroke = 5f;   // Ring thickness of the tray icon (in a 32 px icon)
+        public const uint RinglightWarm = 0xFFFFBA5E;   // Warm end of the colour slider (website: RingLight's page colour)
+        public const uint RinglightCool = 0xFFC8DCFE;   // Cool end of the colour slider (website)
+        public const uint RinglightGlow = 0xFFFFF0D4;   // The icon's ring, and the tray icon on a dark taskbar (website)
+        public const uint RinglightAmber = 0xFFB06800;   // The tray icon on a light taskbar only
+        public const uint SurfaceDark = 0xFC202024, SurfaceLight = 0xFCF6F6F8;   // The controls card
+        public const uint Pill = 0xA816161A;   // The sun pill. Dark in both themes, because it sits on the light
+        public const uint PillHover = 0xE416161A;   // The sun pill while the pointer is over it
+        public const uint PillPressed = 0xFF16161A;   // The sun pill while it is held down or dragged
+        public const uint PillIcon = 0xF5FFFFFF;   // The sun on the pill
+        public const uint OnFill = 0xFFFFFFFF;   // An icon on a coloured fill (the sun on the power icon)
+        public const uint TextDark = 0xFFFFFFFF, TextLight = 0xFF1C1C1E;   // Names of things
+        public const uint MutedDark = 0x9EEBEBF5, MutedLight = 0xBE3C3C43;   // Notes, and values you can't click
+        public const uint DisabledDark = 0x4DEBEBF5, DisabledLight = 0x4D3C3C43;   // Anything you can't use right now
+        public const uint LineDark = 0x26FFFFFF, LineLight = 0x21000000;   // The card's edge and dividers
+        public const uint HoverDark = 0x16FFFFFF, HoverLight = 0x10000000;   // The pointer is over a row or button
+        public const uint PressedDark = 0x28FFFFFF, PressedLight = 0x1C000000;   // A row or button is held down
+        public const uint FocusDark = 0xFFFFFFFF, FocusLight = 0xFF1C1C1E;   // The keyboard focus outline
+        public const uint ActionDark = 0xFF2997FF, ActionLight = 0xFF006AD6;   // A value you can change: slider fill, arrows, clickable values
+        public const uint OnDark = 0xFF30D158, OnLight = 0xFF34C759;   // The light, or a switch, is on
+        public const uint OffDark = 0xFF4A4A50, OffLight = 0xFFD0D0D6;   // The light, or a switch, is off; the empty part of a slider
+        public const uint DangerDark = 0xFFFF6961, DangerLight = 0xFFD70015;   // Quit only
+        public const uint Knob = 0xFFFFFFFF;   // Slider and switch knobs
+        public const uint KnobPressed = 0xFFE5E5EA;   // A slider knob while it is held down or dragged
+        public const uint KnobEdge = 0x28000000;   // The thin edge round a plain slider knob
+        public const uint KnobShadow = 0x3C000000;   // The shadow under a plain slider knob
+        public const uint ColourKnobEdge = 0x2E000000;   // The thin edge round the colour slider knob
+        public const uint ColourKnobShadow = 0x46000000;   // The shadow under the colour slider knob
+        public const uint CardShadow = 0x40000000;   // The darkest point of the card's shadow
+        public const uint Clear = 0x00000000;   // Nothing: the see-through background of the ring, pill, card and tray icon
+        public const int AlphaDisabledSwitch = 110;   // A switch that can't be used is drawn at this strength
+        public const int AlphaDisabledKnob = 150;   // The knob of a switch that can't be used
+        // Windows contrast themes: When a Windows contrast theme is on, the card is drawn only in that theme's own colours, never the kit's (Microsoft's rule for contrast themes).
+        public static Color ContrastSurface { get { return SystemColors.Window; } }   // The card
+        public static Color ContrastText { get { return SystemColors.WindowText; } }   // Names of things
+        public static Color ContrastMuted { get { return SystemColors.WindowText; } }   // Notes. Microsoft keeps greyed text for things you can't use
+        public static Color ContrastDisabled { get { return SystemColors.GrayText; } }   // Anything you can't use right now
+        public static Color ContrastLine { get { return SystemColors.WindowText; } }   // The card's edge and dividers
+        public static Color ContrastHover { get { return SystemColors.Highlight; } }   // An outline round what the pointer is over
+        public static Color ContrastPressed { get { return SystemColors.WindowText; } }   // An outline round what is held down
+        public static Color ContrastFocus { get { return SystemColors.WindowText; } }   // The keyboard focus outline
+        public static Color ContrastAction { get { return SystemColors.Highlight; } }   // A value you can change: slider fill, arrows, clickable values
+        public static Color ContrastOn { get { return SystemColors.Highlight; } }   // The light, or a switch, is on
+        public static Color ContrastOnFill { get { return SystemColors.HighlightText; } }   // On a highlight fill: the sun on the power icon, the knob of an on switch
+        public static Color ContrastOff { get { return SystemColors.WindowText; } }   // The light, or a switch, is off (drawn as an outline); the empty part of a slider
+        public static Color ContrastKnob { get { return SystemColors.Window; } }   // A slider knob, edged in the text colour
+        public static Color ContrastDanger { get { return SystemColors.WindowText; } }   // Quit. Contrast themes have no red
+        // The colour of the light from warm (0) to cool (1). The ring and the colour slider both use this.
+        public static readonly float[] SliderPos = { 0f, 0.2f, 0.3f, 0.37f, 0.41f, 0.47f, 0.52f, 0.6f, 0.7f, 0.8f, 0.9f, 1f };
+        public static readonly int[][] SliderCol = {
+            new[] { 255, 186, 94 }, new[] { 255, 214, 161 }, new[] { 255, 225, 187 }, new[] { 255, 235, 210 },
+            new[] { 255, 244, 230 }, new[] { 255, 255, 255 }, new[] { 252, 253, 255 }, new[] { 243, 247, 253 },
+            new[] { 234, 241, 254 }, new[] { 222, 233, 252 }, new[] { 206, 224, 254 }, new[] { 200, 220, 254 } };
+        public static Color C(uint argb) { return Color.FromArgb(unchecked((int)argb)); }
+        public static Color Pick(bool dark, uint darkColour, uint lightColour) { return C(dark ? darkColour : lightColour); }
+    }
+    // </kit>
+
     // ------------------------------------------------------------------ colour and drawing helpers
     static class Tint
     {
         // The colour temperature track, warm on the left and cool on the right, as measured from Apple's slider.
-        static readonly float[] Pos = { 0f, .20f, .30f, .37f, .41f, .47f, .52f, .60f, .70f, .80f, .90f, 1f };
-        static readonly int[][] Col = {
-            new[] { 255, 186, 94 }, new[] { 255, 214, 161 }, new[] { 255, 225, 187 }, new[] { 255, 235, 210 },
-            new[] { 255, 244, 230 }, new[] { 255, 255, 255 }, new[] { 252, 253, 255 }, new[] { 243, 247, 253 },
-            new[] { 234, 241, 254 }, new[] { 222, 233, 252 }, new[] { 206, 224, 254 }, new[] { 200, 220, 254 } };
+        // The table is the kit's slider-stops.
+        static readonly float[] Pos = Kit.SliderPos;
+        static readonly int[][] Col = Kit.SliderCol;
 
         public static Color Track(float p)
         {
@@ -585,7 +692,7 @@ namespace RingLightApp
             return Math.Max(2f, Math.Min(t, side * 0.30f));
         }
 
-        public static int HoleRadius(float scale, float band) { return (int)Math.Max(150f * scale, 0.9f * band + 70f * scale); }
+        public static int HoleRadius(float scale, float band) { return (int)Math.Max(Kit.RecedeHole * scale, 0.9f * band + Kit.RecedeHoleExtra * scale); }
 
         public void Geometry(int w, int h, Rectangle work, float scale, int brightness)
         {
@@ -594,14 +701,14 @@ namespace RingLightApp
             if (row == null || row.Length != w) row = new int[w];
 
             Band = BandFor(brightness, work.Width, work.Height);
-            Margin = (float)Math.Round(4 * scale);
+            Margin = (float)Math.Round(Kit.RingMargin * scale);
             float ox0 = work.Left + Margin, oy0 = work.Top + Margin, ox1 = work.Right - Margin, oy1 = work.Bottom - Margin;
             Outer = RectangleF.FromLTRB(ox0, oy0, ox1, oy1);
             float half = Band / 2f;
             float innerW = ox1 - ox0 - 2 * Band, innerH = oy1 - oy0 - 2 * Band;
             Ri = Math.Max(0f, Math.Min(0.11f * Math.Min(work.Width, work.Height), Math.Min(innerW, innerH) / 2f));
             // The halo: a soft edge glow that has all but gone within about one band width.
-            Sigma = Math.Max(6f * scale, Math.Min(0.24f * Band, 22f * scale));
+            Sigma = Math.Max(Kit.HaloMin * scale, Math.Min(0.24f * Band, Kit.HaloMax * scale));
             Reach = half + 5f * Sigma;
 
             // Signed distance to the band's centre line, a rounded rectangle of radius rc.
@@ -972,7 +1079,7 @@ namespace RingLightApp
     // out of the way of whatever sits under it (many programs put a search box in the middle of their title bar).
     class HandleWindow : LayeredWindow
     {
-        public bool Hot;
+        public bool Hot, Pressed;   // the pointer is over the pill; the pill is held down or being dragged
         public Action Tapped;
         public Action<int> Dragged;   // the pill's new left edge, in screen pixels
         bool down, moved; int downX, startLeft;
@@ -982,7 +1089,7 @@ namespace RingLightApp
         // The straight part of the top band, between the two corners, that the pill may sit on (in ring-window pixels).
         public static void Span(RingRenderer r, float sc, out float left, out float right)
         {
-            int hw = (int)Math.Round(48 * sc);
+            int hw = (int)Math.Round(Kit.PillW * sc);
             float ro = r.Ri + r.Band;
             left = r.Outer.Left + ro; right = r.Outer.Right - ro - hw;
             if (right < left) left = right = (r.Outer.Left + r.Outer.Right - hw) / 2f;
@@ -991,11 +1098,11 @@ namespace RingLightApp
         // origin is the ring window's top-left corner on screen; pill is 0 (far left) to 1000 (far right).
         public static Rectangle RectFor(Rectangle origin, RingRenderer r, float sc, int pill)
         {
-            int hw = (int)Math.Round(48 * sc), hh = (int)Math.Round(22 * sc);
+            int hw = (int)Math.Round(Kit.PillW * sc), hh = (int)Math.Round(Kit.PillH * sc);
             float left, right;
             Span(r, sc, out left, out right);
             float x = left + (right - left) * Math.Max(0, Math.Min(1000, pill)) / 1000f;
-            float y = r.Band >= hh + 4 * sc ? r.Outer.Top + (r.Band - hh) / 2f : r.Outer.Top + 2 * sc;
+            float y = r.Band >= hh + Kit.Space2 * sc ? r.Outer.Top + (r.Band - hh) / 2f : r.Outer.Top + Kit.Space1 * sc;
             return new Rectangle(origin.X + (int)Math.Round(x), origin.Y + (int)Math.Round(y), hw, hh);
         }
 
@@ -1004,6 +1111,7 @@ namespace RingLightApp
             base.OnMouseDown(e);
             if (e.Button != MouseButtons.Left) return;
             down = true; moved = false; downX = Cursor.Position.X; startLeft = Area.X;
+            Pressed = true; Render();
         }
 
         protected override void OnMouseMove(MouseEventArgs e)
@@ -1012,7 +1120,7 @@ namespace RingLightApp
             if (!down) return;
             // If the button was let go somewhere this window never heard about (the light was switched off or the
             // PC locked in mid-drag), the drag is over.
-            if ((Control.MouseButtons & MouseButtons.Left) == 0) { down = false; return; }
+            if ((Control.MouseButtons & MouseButtons.Left) == 0) { down = false; if (Pressed) { Pressed = false; Render(); } return; }
             int dx = Cursor.Position.X - downX;
             if (!moved && Math.Abs(dx) < SystemInformation.DragSize.Width) return;
             moved = true;
@@ -1024,16 +1132,18 @@ namespace RingLightApp
             base.OnMouseUp(e);
             if (e.Button != MouseButtons.Left || !down) return;
             down = false;
+            Pressed = false; Render();
             if (!moved && Tapped != null) Tapped();
         }
 
-        public static void DrawPill(Graphics g, float w, float h, bool hot)
+        // hot: the pointer is over it; pressed: it is held down or being dragged
+        public static void DrawPill(Graphics g, float w, float h, bool hot, bool pressed)
         {
             g.SmoothingMode = SmoothingMode.AntiAlias;
             using (var p = Gfx.RoundRect(0.5f, 0.5f, w - 1f, h - 1f, (h - 1f) / 2f))
-            using (var b = new SolidBrush(Color.FromArgb(hot ? 228 : 168, 22, 22, 26)))
+            using (var b = new SolidBrush(Kit.C(pressed ? Kit.PillPressed : hot ? Kit.PillHover : Kit.Pill)))
                 g.FillPath(b, p);
-            Gfx.Sun(g, w / 2f, h / 2f, h * 0.15f, Color.FromArgb(245, 255, 255, 255), Math.Max(1.2f, h * 0.075f));
+            Gfx.Sun(g, w / 2f, h / 2f, h * 0.15f, Kit.C(Kit.PillIcon), Math.Max(1.2f, h * 0.075f));
         }
 
         public void Place(Rectangle r)
@@ -1047,7 +1157,7 @@ namespace RingLightApp
         {
             if (Bits == IntPtr.Zero) return;
             using (var bmp = WrapSurface())
-            using (var g = Graphics.FromImage(bmp)) { g.Clear(Color.Transparent); DrawPill(g, SurfW, SurfH, Hot); }
+            using (var g = Graphics.FromImage(bmp)) { g.Clear(Color.Transparent); DrawPill(g, SurfW, SurfH, Hot, Pressed); }
             Present(true, Rectangle.Empty);
         }
 
@@ -1055,9 +1165,10 @@ namespace RingLightApp
         protected override void OnMouseLeave(EventArgs e) { base.OnMouseLeave(e); Hot = false; Render(); }
     }
 
-    class Hit { public string Id; public RectangleF R; public bool Slider; public float X0, X1; }
+    class Hit { public string Id; public RectangleF R; public bool Slider, Stepper; public float X0, X1; }
 
     // The controls, laid out like the Edge Light section of the Mac's video menu.
+    // Every colour, size and font comes from the design kit (the Kit class, from design/tokens.json; see DESIGN.md).
     class PanelWindow : LayeredWindow
     {
         public bool LightOn, Auto, Recede, HideCapture, Boost, BoostAvailable, Startup, More, MultiScreen;
@@ -1065,11 +1176,19 @@ namespace RingLightApp
         public int Brightness, Temp, Dim;
         public string Subtitle = "", BoostNote = "", ScreenLabel = "", HotkeyLine = "", AutoNote = "when your camera is on";
         // The schedule for automatic mode: 0 always, 1 in low light, 2 sunset to sunrise, 3 set hours.
-        // SchedOpen: its section is opened out, like "More options". LowLight: this PC has a light sensor.
+        // SchedOpen: its section is opened out, like "More options". LowLight: this PC has a light sensor; without one,
+        // "In low light" is shown greyed out with the reason, like every choice this PC can't use.
         static readonly string[] WhenNames = { "Always", "In low light", "Sunset to sunrise", "Set hours" };
         public bool SchedOpen, LowLight;
         public int When;
         public string WhenNote = "", WhenPlace = "", LuxText = "", MarginText = "", FromText = "", ToText = "";
+        // A stepper value at the end of its range: its arrow that way is greyed out.
+        public bool LuxAtMin, LuxAtMax, MarginAtMin, MarginAtMax;
+        // The screens, for the Screen list inside More options: their names, a note on each (its size), the one in use,
+        // and whether the list is opened out.
+        public string[] ScreenNames = new string[0], ScreenNotes = new string[0];
+        public int Screen;
+        public bool ScreenOpen;
         public Action<string> Clicked;
         public Action<string, int> Slid;
         public DateTime LastHidden = DateTime.MinValue;
@@ -1081,9 +1200,20 @@ namespace RingLightApp
         readonly Stopwatch sinceShift = new Stopwatch();      // see OnMouseUp
         Point shiftAt;
         readonly List<Hit> hits = new List<Hit>();
-        string hot, drag, pressed;
-        Font fTitle, fBody, fSemi, fSmall, fTiny;
-        Color cCard, cBorder, cText, cSub, cDivider, cTrack, cHover, cBlue, cGreen, cRed, cIconOff;
+        // The keyboard's stops, top to bottom: Tab and the up and down arrow keys move between them. The focus outline
+        // shows only once a key has moved it (keyNav), never for the mouse, as in Windows.
+        readonly List<Hit> stops = new List<Hit>();
+        string hot, drag, pressed, focus;
+        bool keyNav;
+        // for the tests
+        internal List<Hit> Stops { get { return stops; } }
+        internal string FocusId { get { return focus; } }
+        internal bool KeyNav { get { return keyNav; } }
+        // A Windows contrast theme is on: the card takes the theme's own colours (Kit.Contrast...), and hover and
+        // pressed are outlines instead of fills.
+        bool contrast;
+        Font fTitle, fBody, fSemi, fNote;
+        Color cCard, cLine, cText, cSub, cDisabled, cOff, cHover, cPressed, cAction, cOn, cDanger, cFocus, cOnFill, cKnob;
 
         static readonly StringFormat SF = MakeFormat();
         static readonly Bitmap measBmp = new Bitmap(1, 1);
@@ -1110,36 +1240,45 @@ namespace RingLightApp
         void SetScale(float scale, bool dark)
         {
             s = scale;
-            shadow = (int)Math.Round(24 * s);
-            cardW = (int)Math.Round(312 * s);
-            if (dark)
+            shadow = (int)Math.Round(Kit.CardShadowSpread * s);
+            cardW = (int)Math.Round(Kit.CardWidth * s);
+            if (contrast)
             {
-                cCard = Color.FromArgb(252, 32, 32, 36); cBorder = Color.FromArgb(44, 255, 255, 255); cText = Color.FromArgb(255, 255, 255, 255);
-                cSub = Color.FromArgb(158, 235, 235, 245); cDivider = Color.FromArgb(34, 255, 255, 255); cTrack = Color.FromArgb(255, 74, 74, 80);
-                cHover = Color.FromArgb(22, 255, 255, 255); cBlue = Color.FromArgb(10, 132, 255); cGreen = Color.FromArgb(48, 209, 88);
-                cRed = Color.FromArgb(255, 105, 97); cIconOff = Color.FromArgb(88, 88, 94);
+                cCard = Kit.ContrastSurface; cLine = Kit.ContrastLine; cText = Kit.ContrastText; cSub = Kit.ContrastMuted;
+                cDisabled = Kit.ContrastDisabled; cOff = Kit.ContrastOff; cHover = Kit.ContrastHover; cPressed = Kit.ContrastPressed;
+                cAction = Kit.ContrastAction; cOn = Kit.ContrastOn; cDanger = Kit.ContrastDanger; cFocus = Kit.ContrastFocus;
+                cOnFill = Kit.ContrastOnFill; cKnob = Kit.ContrastKnob;
             }
             else
             {
-                cCard = Color.FromArgb(252, 246, 246, 248); cBorder = Color.FromArgb(40, 0, 0, 0); cText = Color.FromArgb(255, 28, 28, 30);
-                cSub = Color.FromArgb(150, 60, 60, 67); cDivider = Color.FromArgb(30, 0, 0, 0); cTrack = Color.FromArgb(255, 208, 208, 214);
-                cHover = Color.FromArgb(16, 0, 0, 0); cBlue = Color.FromArgb(0, 122, 255); cGreen = Color.FromArgb(52, 199, 89);
-                cRed = Color.FromArgb(215, 0, 21); cIconOff = Color.FromArgb(174, 174, 178);
+                cCard = Kit.Pick(dark, Kit.SurfaceDark, Kit.SurfaceLight);
+                cLine = Kit.Pick(dark, Kit.LineDark, Kit.LineLight);
+                cText = Kit.Pick(dark, Kit.TextDark, Kit.TextLight);
+                cSub = Kit.Pick(dark, Kit.MutedDark, Kit.MutedLight);
+                cDisabled = Kit.Pick(dark, Kit.DisabledDark, Kit.DisabledLight);
+                cOff = Kit.Pick(dark, Kit.OffDark, Kit.OffLight);
+                cHover = Kit.Pick(dark, Kit.HoverDark, Kit.HoverLight);
+                cPressed = Kit.Pick(dark, Kit.PressedDark, Kit.PressedLight);
+                cAction = Kit.Pick(dark, Kit.ActionDark, Kit.ActionLight);
+                cOn = Kit.Pick(dark, Kit.OnDark, Kit.OnLight);
+                cDanger = Kit.Pick(dark, Kit.DangerDark, Kit.DangerLight);
+                cFocus = Kit.Pick(dark, Kit.FocusDark, Kit.FocusLight);
+                cOnFill = Kit.C(Kit.OnFill);
+                cKnob = Kit.C(Kit.Knob);
             }
             if (fontScale == s) return;
             DisposeFonts();
-            fTitle = new Font("Segoe UI Semibold", 15f * s, FontStyle.Regular, GraphicsUnit.Pixel);
-            fBody = new Font("Segoe UI", 13f * s, FontStyle.Regular, GraphicsUnit.Pixel);
-            fSemi = new Font("Segoe UI Semibold", 13f * s, FontStyle.Regular, GraphicsUnit.Pixel);
-            fSmall = new Font("Segoe UI", 12f * s, FontStyle.Regular, GraphicsUnit.Pixel);
-            fTiny = new Font("Segoe UI", 11f * s, FontStyle.Regular, GraphicsUnit.Pixel);
+            fTitle = new Font(Kit.FontSemibold, Kit.TextTitle * s, FontStyle.Regular, GraphicsUnit.Pixel);
+            fBody = new Font(Kit.FontRegular, Kit.TextBody * s, FontStyle.Regular, GraphicsUnit.Pixel);
+            fSemi = new Font(Kit.FontSemibold, Kit.TextBody * s, FontStyle.Regular, GraphicsUnit.Pixel);
+            fNote = new Font(Kit.FontRegular, Kit.TextNote * s, FontStyle.Regular, GraphicsUnit.Pixel);
             fontScale = s;
         }
 
         void DisposeFonts()
         {
-            foreach (var f in new[] { fTitle, fBody, fSemi, fSmall, fTiny }) if (f != null) f.Dispose();
-            fTitle = fBody = fSemi = fSmall = fTiny = null;
+            foreach (var f in new[] { fTitle, fBody, fSemi, fNote }) if (f != null) f.Dispose();
+            fTitle = fBody = fSemi = fNote = null;
         }
 
         // ---- drawing primitives
@@ -1147,144 +1286,229 @@ namespace RingLightApp
         void Txt(Graphics g, string t, Font f, Color c, float x, float y) { using (var b = new SolidBrush(c)) g.DrawString(t, f, b, x, y, SF); }
         void TxtMid(Graphics g, string t, Font f, Color c, float x, float rowY, float rowH) { Txt(g, t, f, c, x, rowY + (rowH - f.GetHeight(g)) / 2f); }
 
-        void AddHit(string id, float x, float y, float w, float h) { hits.Add(new Hit { Id = id, R = new RectangleF(x, y, w, h) }); }
-        void AddSlider(string id, float x0, float x1, float y, float h, float knobW)
+        // Two lines (a name over a note), centred together in a row.
+        void TxtTwo(Graphics g, string top, Font fTop, Color cTop, string bottom, Font fBottom, Color cBottom, float x, float rowY, float rowH)
         {
-            hits.Add(new Hit { Id = id, R = new RectangleF(x0 - 8 * s, y, x1 - x0 + 16 * s, h), Slider = true, X0 = x0 + knobW / 2f, X1 = x1 - knobW / 2f });
+            float h1 = fTop.GetHeight(g), h2 = fBottom.GetHeight(g), y = rowY + (rowH - h1 - h2) / 2f;
+            Txt(g, top, fTop, cTop, x, y);
+            Txt(g, bottom, fBottom, cBottom, x, y + h1);
         }
 
+        void AddHit(string id, float x, float y, float w, float h) { hits.Add(new Hit { Id = id, R = new RectangleF(x, y, w, h) }); }
+        void AddStop(string id, float x, float y, float w, float h, bool slider, bool stepper)
+        {
+            stops.Add(new Hit { Id = id, R = new RectangleF(x, y, w, h), Slider = slider, Stepper = stepper });
+        }
+        // A keyboard stop on a whole row, on the same shape as the row's hover fill.
+        void RowStop(string id, float y, float h, bool slider)
+        {
+            float inset = Kit.Space3 * s;
+            AddStop(id, inset, y + Kit.Space1 * s / 2f, cardW - 2 * inset, h - Kit.Space1 * s, slider, false);
+        }
+        void AddSlider(string id, float x0, float x1, float y, float h, float knobW)
+        {
+            hits.Add(new Hit { Id = id, R = new RectangleF(x0 - Kit.Space3 * s, y, x1 - x0 + 2 * Kit.Space3 * s, h), Slider = true, X0 = x0 + knobW / 2f, X1 = x1 - knobW / 2f });
+        }
+
+        // The hover or pressed fill behind a whole clickable row. Its corners follow the card's: the card's radius
+        // less the gap between them.
         void HoverBg(Graphics g, string id, float y, float h)
         {
-            if (hot != id) return;
-            using (var p = Gfx.RoundRect(6 * s, y + s, cardW - 12 * s, h - 2 * s, 6 * s))
-            using (var b = new SolidBrush(cHover)) g.FillPath(b, p);
+            if (hot != id && pressed != id) return;
+            float inset = Kit.Space3 * s;
+            HoverShape(g, inset, y + Kit.Space1 * s / 2f, cardW - 2 * inset, h - Kit.Space1 * s, pressed == id);
+        }
+
+        // The hover or pressed shape: a fill, or in a contrast theme an outline, so the text on it keeps the theme's contrast.
+        void HoverShape(Graphics g, float x, float y, float w, float h, bool down)
+        {
+            using (var p = Gfx.RoundRect(x, y, w, h, Kit.RadiusSmall * s))
+            {
+                if (contrast) using (var pen = new Pen(down ? cPressed : cHover, Kit.FocusOuter * s)) g.DrawPath(pen, p);
+                else using (var b = new SolidBrush(down ? cPressed : cHover)) g.FillPath(b, p);
+            }
+        }
+
+        // The keyboard focus outline: a 2 px line in the focus colour, outside a 1 px line in the card's colour, round
+        // the focused stop. Drawn last, so nothing covers it.
+        void FocusRing(Graphics g)
+        {
+            if (!keyNav || focus == null) return;
+            Hit f = FindStop(focus);
+            if (f == null) return;
+            float i = Kit.FocusInner * s, o = Kit.FocusOuter * s, r = Kit.RadiusSmall * s;
+            using (var p = Gfx.RoundRect(f.R.X - i / 2f, f.R.Y - i / 2f, f.R.Width + i, f.R.Height + i, r + i / 2f))
+            using (var pen = new Pen(cCard, i)) g.DrawPath(pen, p);
+            float e = i + o / 2f;
+            using (var p = Gfx.RoundRect(f.R.X - e, f.R.Y - e, f.R.Width + 2 * e, f.R.Height + 2 * e, r + e))
+            using (var pen = new Pen(cFocus, o)) g.DrawPath(pen, p);
         }
 
         void DrawToggle(Graphics g, float x, float y, bool on, bool enabled)
         {
-            float tw = 40 * s, th = 22 * s;
-            Color c = on ? cGreen : cTrack;
-            if (!enabled) c = Color.FromArgb(110, c);
+            float tw = Kit.SwitchW * s, th = Kit.SwitchH * s, inset = Kit.Space1 * s;
+            // In a contrast theme an off switch is an outline with a knob in the text colour, and one that can't be
+            // used is in the theme's greyed-out colour.
+            Color c = on ? cOn : cOff, knob = contrast ? (on ? cOnFill : cOff) : cKnob;
+            if (!enabled)
+            {
+                if (contrast) { c = cDisabled; knob = on ? cCard : cDisabled; }
+                else { c = Color.FromArgb(Kit.AlphaDisabledSwitch, c); knob = Color.FromArgb(Kit.AlphaDisabledKnob, knob); }
+            }
             using (var p = Gfx.RoundRect(x, y, tw, th, th / 2f))
-            using (var b = new SolidBrush(c)) g.FillPath(b, p);
-            float k = th - 4 * s, kx = on ? x + tw - k - 2 * s : x + 2 * s;
-            using (var b = new SolidBrush(Color.FromArgb(enabled ? 255 : 150, 255, 255, 255))) g.FillEllipse(b, kx, y + 2 * s, k, k);
+            {
+                if (contrast && !on) using (var pen = new Pen(c, 1f)) g.DrawPath(pen, p);
+                else using (var b = new SolidBrush(c)) g.FillPath(b, p);
+            }
+            float k = th - 2 * inset, kx = on ? x + tw - k - inset : x + inset;
+            using (var b = new SolidBrush(knob)) g.FillEllipse(b, kx, y + inset, k, k);
         }
 
-        void DrawKnob(Graphics g, float cx, float cy, float kw, float kh)
+        void DrawKnob(Graphics g, float cx, float cy, float kw, float kh, bool held)
         {
-            using (var p = Gfx.RoundRect(cx - kw / 2f, cy - kh / 2f + s, kw, kh, kh / 2f))
-            using (var b = new SolidBrush(Color.FromArgb(60, 0, 0, 0))) g.FillPath(b, p);
+            if (!contrast)
+                using (var p = Gfx.RoundRect(cx - kw / 2f, cy - kh / 2f + s, kw, kh, kh / 2f))
+                using (var b = new SolidBrush(Kit.C(Kit.KnobShadow))) g.FillPath(b, p);
             using (var p = Gfx.RoundRect(cx - kw / 2f, cy - kh / 2f, kw, kh, kh / 2f))
             {
-                using (var b = new SolidBrush(Color.White)) g.FillPath(b, p);
-                using (var pen = new Pen(Color.FromArgb(40, 0, 0, 0), 1f)) g.DrawPath(pen, p);
+                // in a contrast theme: the theme's background, edged in its text colour; held, the highlight
+                Color fill = contrast ? (held ? cAction : cKnob) : Kit.C(held ? Kit.KnobPressed : Kit.Knob);
+                using (var b = new SolidBrush(fill)) g.FillPath(b, p);
+                using (var pen = new Pen(contrast ? cText : Kit.C(Kit.KnobEdge), 1f)) g.DrawPath(pen, p);
             }
         }
 
-        void DrawSlider(Graphics g, float x0, float x1, float cy, int value, float kw, float kh, float th)
+        // One plain slider, the same for Brightness and Dim.
+        void DrawSlider(Graphics g, string id, float x0, float x1, float cy, int value)
         {
+            float kw = Kit.SliderKnobW * s, kh = Kit.SliderKnobH * s, th = Kit.SliderTrack * s;
             float a = x0 + kw / 2f, b = x1 - kw / 2f, kx = a + (b - a) * value / 100f;
             using (var p = Gfx.RoundRect(x0, cy - th / 2f, x1 - x0, th, th / 2f))
-            using (var br = new SolidBrush(cTrack)) g.FillPath(br, p);
+            using (var br = new SolidBrush(cOff)) g.FillPath(br, p);
             if (kx - x0 > th)
                 using (var p = Gfx.RoundRect(x0, cy - th / 2f, kx - x0, th, th / 2f))
-                using (var br = new SolidBrush(cBlue)) g.FillPath(br, p);
-            DrawKnob(g, kx, cy, kw, kh);
+                using (var br = new SolidBrush(cAction)) g.FillPath(br, p);
+            DrawKnob(g, kx, cy, kw, kh, drag == id);
         }
 
         void DrawTemp(Graphics g, float x0, float x1, float cy, int value)
         {
-            float th = 20 * s, a = x0 + th / 2f, b = x1 - th / 2f, kx = a + (b - a) * value / 100f;
+            float th = Kit.ColourTrack * s, a = x0 + th / 2f, b = x1 - th / 2f, kx = a + (b - a) * value / 100f;
             using (var p = Gfx.RoundRect(x0, cy - th / 2f, x1 - x0, th, th / 2f))
-            using (var br = new LinearGradientBrush(new PointF(x0 - 1, 0), new PointF(x1 + 1, 0), Color.White, Color.White))
+            using (var br = new LinearGradientBrush(new PointF(x0 - 1, 0), new PointF(x1 + 1, 0), Color.Transparent, Color.Transparent))
             {
                 br.InterpolationColors = Tint.Blend();
                 g.FillPath(br, p);
-                using (var pen = new Pen(cDivider, 1f)) g.DrawPath(pen, p);
+                using (var pen = new Pen(cLine, 1f)) g.DrawPath(pen, p);
             }
-            float d = th, inner = th - 5 * s;
-            using (var br = new SolidBrush(Color.FromArgb(70, 0, 0, 0))) g.FillEllipse(br, kx - d / 2f, cy - d / 2f + s, d, d);
-            using (var br = new SolidBrush(Color.White)) g.FillEllipse(br, kx - d / 2f, cy - d / 2f, d, d);
+            float d = th, inner = Kit.ColourKnobInner * s;
+            using (var br = new SolidBrush(Kit.C(Kit.ColourKnobShadow))) g.FillEllipse(br, kx - d / 2f, cy - d / 2f + s, d, d);
+            using (var br = new SolidBrush(Kit.C(drag == "temp" ? Kit.KnobPressed : Kit.Knob))) g.FillEllipse(br, kx - d / 2f, cy - d / 2f, d, d);
             using (var br = new SolidBrush(Tint.Track(value / 100f))) g.FillEllipse(br, kx - inner / 2f, cy - inner / 2f, inner, inner);
-            using (var pen = new Pen(Color.FromArgb(46, 0, 0, 0), 1f)) g.DrawEllipse(pen, kx - d / 2f, cy - d / 2f, d, d);
+            using (var pen = new Pen(Kit.C(Kit.ColourKnobEdge), 1f)) g.DrawEllipse(pen, kx - d / 2f, cy - d / 2f, d, d);
         }
 
         float Divider(Graphics g, bool draw, float y)
         {
-            if (draw) using (var pen = new Pen(cDivider, 1f)) g.DrawLine(pen, 16 * s, y + 0.5f, cardW - 16 * s, y + 0.5f);
-            return y + 1 + 6 * s;
+            float pad = Kit.Space5 * s;
+            if (draw) using (var pen = new Pen(cLine, 1f)) g.DrawLine(pen, pad, y + 0.5f, cardW - pad, y + 0.5f);
+            return y + 1 + Kit.Space2 * s;
         }
 
+        // One choice of a few. A choice this PC can't use is greyed out, with the reason as its note, and can't be clicked.
         float Radio(Graphics g, bool draw, string id, string label, string note, bool selected, bool enabled, float y)
         {
-            float rowH = 28 * s, pad = 16 * s;
+            float rowH = Kit.RowOption * s, pad = Kit.Space5 * s, tx = pad + Kit.IndentOption * s, tick = Kit.Tick * s;
             if (draw)
             {
                 if (enabled) HoverBg(g, id, y, rowH);
-                if (selected) Gfx.Check(g, pad + 5 * s, y + rowH / 2f - 5.5f * s, 11 * s, cText, 1.8f * s);
-                TxtMid(g, label, fBody, enabled ? cText : cSub, pad + 28 * s, y, rowH);
-                if (note != null) TxtMid(g, note, fSmall, cSub, pad + 28 * s + TextW(g, label, fBody) + 8 * s, y, rowH);
+                if (selected) Gfx.Check(g, pad + Kit.Space2 * s, y + (rowH - tick) / 2f, tick, enabled ? cText : cDisabled, Kit.StrokeTick * s);
+                TxtMid(g, label, fBody, enabled ? cText : cDisabled, tx, y, rowH);
+                if (note != null) TxtMid(g, note, fNote, cSub, tx + TextW(g, label, fBody) + Kit.Space3 * s, y, rowH);
             }
-            if (enabled) AddHit(id, 0, y, cardW, rowH);
+            if (enabled) { AddHit(id, 0, y, cardW, rowH); RowStop(id, y, rowH, false); }
             return y + rowH;
         }
 
+        // A named switch: click anywhere on the row to flip it.
         float Switch(Graphics g, bool draw, string id, string label, string note, bool on, bool enabled, float y)
         {
-            float pad = 16 * s, rowH = (note != null ? 48 : 34) * s;
+            float pad = Kit.Space5 * s, rowH = (note != null ? Kit.RowTall : Kit.Row) * s;
             if (draw)
             {
-                if (note != null) { Txt(g, label, fBody, enabled ? cText : cSub, pad, y + 6 * s); Txt(g, note, fTiny, cSub, pad, y + 25 * s); }
-                else TxtMid(g, label, fBody, enabled ? cText : cSub, pad, y, rowH);
-                DrawToggle(g, cardW - pad - 40 * s, y + (rowH - 22 * s) / 2f, on, enabled);
+                if (enabled) HoverBg(g, id, y, rowH);
+                Color c = enabled ? cText : cDisabled;
+                if (note != null) TxtTwo(g, label, fBody, c, note, fNote, cSub, pad, y, rowH);
+                else TxtMid(g, label, fBody, c, pad, y, rowH);
+                DrawToggle(g, cardW - pad - Kit.SwitchW * s, y + (rowH - Kit.SwitchH * s) / 2f, on, enabled);
             }
-            if (enabled) AddHit(id, 0, y, cardW, rowH);
+            if (enabled) { AddHit(id, 0, y, cardW, rowH); RowStop(id, y, rowH, false); }
+            return y + rowH;
+        }
+
+        // A row that opens a section, or a list of choices with the present one named in blue on the right.
+        float Disclosure(Graphics g, bool draw, string id, string label, string value, bool open, float y)
+        {
+            float pad = Kit.Space5 * s, rowH = Kit.Row * s;
+            if (draw)
+            {
+                HoverBg(g, id, y, rowH);
+                TxtMid(g, label, fBody, cText, pad, y, rowH);
+                Color arrow = value != null ? cAction : cSub;
+                if (value != null) TxtMid(g, value, fBody, cAction, cardW - pad - (Kit.Space5 + Kit.Space2) * s - TextW(g, value, fBody), y, rowH);
+                Gfx.Chevron(g, cardW - pad - Kit.ChevronRow * s, y + rowH / 2f, Kit.ChevronRow * s, open ? 1 : 0, arrow, Kit.StrokeChevronRow * s);
+            }
+            AddHit(id, 0, y, cardW, rowH);
+            RowStop(id, y, rowH, false);
             return y + rowH;
         }
 
         // A value with a small arrow either side: click an arrow, or roll the mouse wheel over it, to change it.
-        float Stepper(Graphics g, bool draw, string id, string value, float x, float y, float rowH)
+        // Each arrow is drawn in the middle of its own 28 by 28 click area, which is also its hover fill.
+        // An arrow that can't go any further is greyed out and can't be clicked.
+        float Stepper(Graphics g, bool draw, string id, string value, float x, float y, float rowH, bool atMin, bool atMax)
         {
-            float cw = 18 * s, tw = TextW(g, value, fBody), vw = Math.Max(tw, 34 * s) + 4 * s;
+            float cw = Kit.StepperArrow * s, tw = TextW(g, value, fBody), vw = Math.Max(tw, Kit.StepperValue * s) + Kit.Space2 * s;
+            float fy = y + Kit.Space1 * s / 2f, fh = rowH - Kit.Space1 * s;
             if (draw)
             {
                 foreach (string end in new[] { "-", "+" })
                 {
-                    if (hot != id + end) continue;
-                    float hx = end == "-" ? x : x + cw + vw;
-                    using (var p = Gfx.RoundRect(hx, y + 4 * s, cw, rowH - 8 * s, 5 * s))
-                    using (var b = new SolidBrush(cHover)) g.FillPath(b, p);
+                    if (hot != id + end && pressed != id + end) continue;
+                    if (end == "-" ? atMin : atMax) continue;
+                    HoverShape(g, end == "-" ? x : x + cw + vw, fy, cw, fh, pressed == id + end);
                 }
-                Gfx.Chevron(g, x + cw / 2f, y + rowH / 2f, 4 * s, 2, cBlue, 1.5f * s);
+                Gfx.Chevron(g, x + cw / 2f, y + rowH / 2f, Kit.ChevronStepper * s, 2, atMin ? cDisabled : cAction, Kit.StrokeChevronStepper * s);
                 TxtMid(g, value, fBody, cText, x + cw + (vw - tw) / 2f, y, rowH);
-                Gfx.Chevron(g, x + cw + vw + cw / 2f, y + rowH / 2f, 4 * s, 0, cBlue, 1.5f * s);
+                Gfx.Chevron(g, x + cw + vw + cw / 2f, y + rowH / 2f, Kit.ChevronStepper * s, 0, atMax ? cDisabled : cAction, Kit.StrokeChevronStepper * s);
             }
-            AddHit(id + "-", x, y, cw, rowH);
+            if (!atMin) AddHit(id + "-", x, y, cw, rowH);
             AddHit(id + "v", x + cw, y, vw, rowH);
-            AddHit(id + "+", x + cw + vw, y, cw, rowH);
+            if (!atMax) AddHit(id + "+", x + cw + vw, y, cw, rowH);
+            AddStop(id, x, fy, cw + vw + cw, fh, false, true);
             return x + cw + vw + cw;
         }
 
-        float StepRow(Graphics g, bool draw, float ind, float y, string label, string id, string value)
+        float StepRow(Graphics g, bool draw, float ind, float y, string label, string id, string value, bool atMin, bool atMax)
         {
-            float rowH = 28 * s;
-            float width = 18 * s + Math.Max(TextW(g, value, fBody), 34 * s) + 4 * s + 18 * s;
-            if (draw) TxtMid(g, label, fSmall, cSub, ind, y, rowH);
-            Stepper(g, draw, id, value, cardW - 16 * s - width + 6 * s, y, rowH);
+            float rowH = Kit.RowOption * s;
+            float width = 2 * Kit.StepperArrow * s + Math.Max(TextW(g, value, fBody), Kit.StepperValue * s) + Kit.Space2 * s;
+            if (draw) TxtMid(g, label, fNote, cSub, ind, y, rowH);
+            // its right arrow's click area ends where a row's hover fill does
+            Stepper(g, draw, id, value, cardW - Kit.Space3 * s - width, y, rowH, atMin, atMax);
             return y + rowH;
         }
 
         float NoteRow(Graphics g, bool draw, float ind, float y, string left, string right)
         {
-            float rowH = 20 * s;
+            float rowH = Kit.RowNote * s, pad = Kit.Space5 * s;
             if (draw)
             {
-                TxtMid(g, left, fTiny, cSub, ind, y, rowH);
+                TxtMid(g, left, fNote, cSub, ind, y, rowH);
                 if (!string.IsNullOrEmpty(right))
                 {
-                    float rw = TextW(g, right, fTiny), rx = cardW - 16 * s - rw;
-                    if (rx > ind + TextW(g, left, fTiny) + 8 * s) TxtMid(g, right, fTiny, cSub, rx, y, rowH);
+                    float rw = TextW(g, right, fNote), rx = cardW - pad - rw;
+                    if (rx > ind + TextW(g, left, fNote) + Kit.Space3 * s) TxtMid(g, right, fNote, cSub, rx, y, rowH);
                 }
             }
             return y + rowH;
@@ -1294,120 +1518,109 @@ namespace RingLightApp
         void Compose(Graphics g, bool draw)
         {
             hits.Clear();
-            float pad = 16 * s, w = cardW, y = 4 * s;
+            stops.Clear();
+            float pad = Kit.Space5 * s, w = cardW, y = Kit.Space2 * s;
 
-            float rowH = 58 * s, ic = 30 * s, tx = pad + ic + 11 * s;
+            // the Edge Light row: click anywhere on it to switch the light
+            float rowH = Kit.RowHeader * s, ic = Kit.PowerIcon * s, tx = pad + ic + Kit.Space4 * s;
             if (draw)
             {
-                using (var b = new SolidBrush(LightOn ? cGreen : cIconOff)) g.FillEllipse(b, pad, y + (rowH - ic) / 2f, ic, ic);
-                Gfx.Sun(g, pad + ic / 2f, y + rowH / 2f, ic * 0.125f, Color.White, Math.Max(1.2f, ic * 0.06f));
-                Txt(g, "Edge Light", fTitle, cText, tx, y + 10 * s);
-                Txt(g, Subtitle, fSmall, cSub, tx, y + 31 * s);
-                DrawToggle(g, w - pad - 40 * s, y + (rowH - 22 * s) / 2f, LightOn, true);
+                HoverBg(g, "power", y, rowH);
+                // in a contrast theme the light-off icon is an outline, with the sun in the text colour
+                bool ring = contrast && !LightOn;
+                if (ring) using (var pen = new Pen(cOff, 1f)) g.DrawEllipse(pen, pad, y + (rowH - ic) / 2f, ic, ic);
+                else using (var b = new SolidBrush(LightOn ? cOn : cOff)) g.FillEllipse(b, pad, y + (rowH - ic) / 2f, ic, ic);
+                Gfx.Sun(g, pad + ic / 2f, y + rowH / 2f, ic * 0.125f, ring ? cOff : cOnFill, Math.Max(1.2f, ic * 0.06f));
+                TxtTwo(g, "Edge Light", fTitle, cText, Subtitle, fNote, cSub, tx, y, rowH);
+                DrawToggle(g, w - pad - Kit.SwitchW * s, y + (rowH - Kit.SwitchH * s) / 2f, LightOn, true);
             }
             AddHit("power", 0, y, w, rowH);
+            RowStop("power", y, rowH, false);
             y += rowH;
 
-            float sx0 = pad + 36 * s, sx1 = w - pad;
-            rowH = 30 * s;
+            float sx0 = pad + Kit.IconColumn * s, sx1 = w - pad, iconX = pad + (Kit.IconColumn * s - Kit.Space4 * s) / 2f;
+            rowH = Kit.Row * s;
             if (draw)
             {
-                Gfx.Sun(g, pad + 13 * s, y + rowH / 2f, 2.7f * s, cSub, 1.3f * s);
-                DrawSlider(g, sx0, sx1, y + rowH / 2f, Brightness, 22 * s, 15 * s, 5 * s);
+                Gfx.Sun(g, iconX, y + rowH / 2f, Kit.SunSmall * s, cSub, Kit.StrokeIcon * s);
+                DrawSlider(g, "brightness", sx0, sx1, y + rowH / 2f, Brightness);
             }
-            AddSlider("brightness", sx0, sx1, y, rowH, 22 * s);
+            AddSlider("brightness", sx0, sx1, y, rowH, Kit.SliderKnobW * s);
+            RowStop("brightness", y, rowH, true);
             y += rowH;
 
-            rowH = 38 * s;
             if (draw)
             {
-                Gfx.WarmIcon(g, pad + 13 * s, y + rowH / 2f, s, cSub);
+                Gfx.WarmIcon(g, iconX, y + rowH / 2f, s, cSub);
                 DrawTemp(g, sx0, sx1, y + rowH / 2f, Temp);
             }
-            AddSlider("temp", sx0, sx1, y, rowH, 20 * s);
-            y += rowH + 6 * s;
+            AddSlider("temp", sx0, sx1, y, rowH, Kit.ColourTrack * s);
+            RowStop("temp", y, rowH, true);
+            y += rowH + Kit.Space2 * s;
             y = Divider(g, draw, y);
 
-            rowH = 30 * s;
             if (draw) TxtMid(g, "Turn Edge Light On", fSemi, cText, pad, y, rowH);
             y += rowH;
             y = Radio(g, draw, "auto", "Automatically", AutoNote, Auto, true, y);
             y = Radio(g, draw, "manual", "Manually", null, !Auto, true, y);
-            y += 6 * s;
+            y += Kit.Space2 * s;
             y = Divider(g, draw, y);
 
             if (Auto)
             {
-                // The schedule, laid out like "More options": a row that opens to show the choices, with the present
-                // choice named on the row. In automatic mode the light comes on when a camera is in use AND the
-                // chosen schedule is satisfied.
-                string val = WhenNames[Math.Max(0, Math.Min(3, When))];
-                rowH = 36 * s;
-                if (draw)
-                {
-                    HoverBg(g, "sched", y, rowH);
-                    TxtMid(g, "Schedule", fBody, cText, pad, y, rowH);
-                    TxtMid(g, val, fBody, cSub, w - pad - 22 * s - TextW(g, val, fBody), y, rowH);
-                    Gfx.Chevron(g, w - pad - 7 * s, y + rowH / 2f, 5 * s, SchedOpen ? 1 : 0, cSub, 1.6f * s);
-                }
-                AddHit("sched", 0, y, w, rowH);
-                y += rowH;
+                // The schedule: a row that opens to show the choices, with the present choice named on the row. In
+                // automatic mode the light comes on when a camera is in use AND the chosen schedule is satisfied.
+                y = Disclosure(g, draw, "sched", "Schedule", WhenNames[Math.Max(0, Math.Min(3, When))], SchedOpen, y);
                 if (SchedOpen)
                 {
                     for (int i = 0; i < 4; i++)
                     {
-                        if (i == 1 && !LowLight) continue;   // "in low light" needs a light sensor
-                        y = Radio(g, draw, "when:" + i, WhenNames[i], null, When == i, true, y);
+                        // "in low light" needs a light sensor: without one it stays in the list, greyed out, saying why
+                        bool usable = i != 1 || LowLight;
+                        y = Radio(g, draw, "when:" + i, WhenNames[i], usable ? null : "needs a light sensor", When == i && usable, usable, y);
                     }
                     // the setting that goes with the chosen schedule
-                    float ind = pad + 28 * s;
-                    if (When == 1)
+                    float ind = pad + Kit.IndentOption * s;
+                    if (When == 1 && LowLight)
                     {
                         y = NoteRow(g, draw, ind, y, WhenNote, null);
-                        y = StepRow(g, draw, ind, y, "Turn on below", "lux", LuxText);
+                        y = StepRow(g, draw, ind, y, "Turn on below", "lux", LuxText, LuxAtMin, LuxAtMax);
                     }
                     else if (When == 2)
                     {
                         y = NoteRow(g, draw, ind, y, WhenNote, WhenPlace);
-                        y = StepRow(g, draw, ind, y, "Start early, end late by", "margin", MarginText);
+                        y = StepRow(g, draw, ind, y, "Start early, end late by", "margin", MarginText, MarginAtMin, MarginAtMax);
                     }
                     else if (When == 3)
                     {
-                        rowH = 30 * s;
+                        rowH = Kit.RowOption * s;
                         float x = ind;
-                        if (draw) TxtMid(g, "From", fSmall, cSub, x, y, rowH);
-                        x += TextW(g, "From", fSmall) + 2 * s;
-                        x = Stepper(g, draw, "from", FromText, x, y, rowH) + 4 * s;
-                        if (draw) TxtMid(g, "to", fSmall, cSub, x, y, rowH);
-                        x += TextW(g, "to", fSmall) + 2 * s;
-                        Stepper(g, draw, "to", ToText, x, y, rowH);
+                        if (draw) TxtMid(g, "From", fNote, cSub, x, y, rowH);
+                        x += TextW(g, "From", fNote) + Kit.Space1 * s;
+                        x = Stepper(g, draw, "from", FromText, x, y, rowH, false, false) + Kit.Space2 * s;
+                        if (draw) TxtMid(g, "to", fNote, cSub, x, y, rowH);
+                        x += TextW(g, "to", fNote) + Kit.Space1 * s;
+                        Stepper(g, draw, "to", ToText, x, y, rowH, false, false);
                         y += rowH;
                     }
-                    y += 4 * s;
+                    y += Kit.Space2 * s;
                 }
                 y = Divider(g, draw, y);
             }
 
-            rowH = 36 * s;
-            if (draw)
-            {
-                HoverBg(g, "more", y, rowH);
-                TxtMid(g, "More options", fBody, cText, pad, y, rowH);
-                Gfx.Chevron(g, w - pad - 7 * s, y + rowH / 2f, 5 * s, More ? 1 : 0, cSub, 1.6f * s);
-            }
-            AddHit("more", 0, y, w, rowH);
-            y += rowH;
+            y = Disclosure(g, draw, "more", "More options", null, More, y);
 
             if (More)
             {
-                rowH = 34 * s;
-                float dx0 = w - pad - 130 * s;
+                rowH = Kit.Row * s;
+                float dx0 = w - pad - Kit.DimSliderLength * s;
                 if (draw)
                 {
                     TxtMid(g, "Dim rest of screen", fBody, cText, pad, y, rowH);
-                    DrawSlider(g, dx0, sx1, y + rowH / 2f, Dim, 15 * s, 15 * s, 4 * s);
+                    DrawSlider(g, "dim", dx0, sx1, y + rowH / 2f, Dim);
                 }
-                AddSlider("dim", dx0, sx1, y, rowH, 15 * s);
+                AddSlider("dim", dx0, sx1, y, rowH, Kit.SliderKnobW * s);
+                RowStop("dim", y, rowH, true);
                 y += rowH;
                 // Boost can always be switched off, even on a screen that cannot be boosted.
                 y = Switch(g, draw, "boost", "Boost screen brightness", BoostNote, Boost, BoostAvailable || Boost, y);
@@ -1417,35 +1630,30 @@ namespace RingLightApp
                 y = Switch(g, draw, "startup", "Start with Windows", null, Startup, true, y);
                 if (MultiScreen)
                 {
-                    rowH = 34 * s;
-                    if (draw)
-                    {
-                        HoverBg(g, "screen", y, rowH);
-                        TxtMid(g, "Screen", fBody, cText, pad, y, rowH);
-                        float vw = TextW(g, ScreenLabel, fBody);
-                        TxtMid(g, ScreenLabel, fBody, cBlue, w - pad - 14 * s - vw, y, rowH);
-                        Gfx.Chevron(g, w - pad - 5 * s, y + rowH / 2f, 4 * s, 0, cBlue, 1.5f * s);
-                    }
-                    AddHit("screen", 0, y, w, rowH);
-                    y += rowH;
+                    // the screen the light is on: a list like Schedule's, with a tick on the one in use
+                    y = Disclosure(g, draw, "screen", "Screen", ScreenLabel, ScreenOpen, y);
+                    if (ScreenOpen)
+                        for (int i = 0; i < ScreenNames.Length; i++)
+                            y = Radio(g, draw, "scr:" + i, ScreenNames[i], i < ScreenNotes.Length ? ScreenNotes[i] : null, Screen == i, true, y);
                 }
-                y += 4 * s;
+                y += Kit.Space2 * s;
             }
             y = Divider(g, draw, y);
 
-            rowH = 40 * s;
-            float qw = TextW(g, "Quit", fSemi);
+            rowH = Kit.Row * s;
+            float qw = TextW(g, "Quit", fSemi), qpad = Kit.Space3 * s;
             if (draw)
             {
-                TxtMid(g, HotkeyLine, fTiny, cSub, pad, y, rowH);
-                if (hot == "quit")
-                    using (var p = Gfx.RoundRect(w - pad - qw - 10 * s, y + 7 * s, qw + 20 * s, rowH - 14 * s, 6 * s))
-                    using (var b = new SolidBrush(cHover)) g.FillPath(b, p);
-                TxtMid(g, "Quit", fSemi, cRed, w - pad - qw, y, rowH);
+                TxtMid(g, HotkeyLine, fNote, cSub, pad, y, rowH);
+                if (hot == "quit" || pressed == "quit")
+                    HoverShape(g, w - pad - qw - qpad, y + Kit.Space3 * s, qw + 2 * qpad, rowH - 2 * Kit.Space3 * s, pressed == "quit");
+                TxtMid(g, "Quit", fSemi, cDanger, w - pad - qw, y, rowH);
             }
-            AddHit("quit", w - pad - qw - 10 * s, y + 5 * s, qw + 20 * s, rowH - 10 * s);
+            AddHit("quit", w - pad - qw - qpad, y + Kit.Space2 * s, qw + 2 * qpad, rowH - 2 * Kit.Space2 * s);
+            AddStop("quit", w - pad - qw - qpad, y + Kit.Space3 * s, qw + 2 * qpad, rowH - 2 * Kit.Space3 * s, false, false);
             y += rowH;
             cardH = (int)Math.Ceiling(y);
+            if (draw) FocusRing(g);
         }
 
         // The soft shadow under the card. It depends only on the card's size, so it is drawn once and kept:
@@ -1464,22 +1672,23 @@ namespace RingLightApp
                 // nested rounded rectangles, each replacing the one outside it with a slightly darker value
                 g.SmoothingMode = SmoothingMode.None;
                 g.CompositingMode = CompositingMode.SourceCopy;
-                float rad = 14 * s;
-                int n = shadow - (int)Math.Ceiling(4 * s);
+                float rad = Kit.RadiusCard * s;
+                Color shade = Kit.C(Kit.CardShadow);
+                int n = shadow - (int)Math.Ceiling(Kit.Space2 * s);
                 for (int i = n; i >= 1; i--)
                 {
                     float k = 1f - i / (float)n;
-                    int a = (int)(64 * k * k);
+                    int a = (int)(shade.A * k * k);
                     if (a <= 0) continue;
-                    using (var p = Gfx.RoundRect(shadow - i, shadow - i + 3 * s, cardW + 2 * i, cardH + 2 * i, rad + i))
-                    using (var b = new SolidBrush(Color.FromArgb(a, 0, 0, 0))) g.FillPath(b, p);
+                    using (var p = Gfx.RoundRect(shadow - i, shadow - i + Kit.Space1 * s, cardW + 2 * i, cardH + 2 * i, rad + i))
+                    using (var b = new SolidBrush(Color.FromArgb(a, shade))) g.FillPath(b, p);
                 }
             }
         }
 
         void PaintAll(Graphics g)
         {
-            float rad = 14 * s;
+            float rad = Kit.RadiusCard * s;
             EnsureShadow();
             g.CompositingMode = CompositingMode.SourceCopy;
             g.DrawImageUnscaled(shadowBmp, 0, 0);
@@ -1489,7 +1698,7 @@ namespace RingLightApp
             using (var p = Gfx.RoundRect(shadow, shadow, cardW, cardH, rad))
             using (var b = new SolidBrush(cCard)) g.FillPath(b, p);
             using (var p = Gfx.RoundRect(shadow + 0.5f, shadow + 0.5f, cardW - 1, cardH - 1, rad - 0.5f))
-            using (var pen = new Pen(cBorder, 1f)) g.DrawPath(pen, p);
+            using (var pen = new Pen(cLine, 1f)) g.DrawPath(pen, p);
             g.TranslateTransform(shadow, shadow);
             Compose(g, true);
             g.ResetTransform();
@@ -1498,11 +1707,47 @@ namespace RingLightApp
         // For previews: the panel as a picture, without a window.
         public Bitmap RenderBitmap(float scale, bool dark)
         {
+            contrast = false;
             SetScale(scale, dark);
             Compose(Meas, false);
             var bmp = new Bitmap(cardW + 2 * shadow, cardH + 2 * shadow, PixelFormat.Format32bppPArgb);
             using (var g = Graphics.FromImage(bmp)) PaintAll(g);
             return bmp;
+        }
+
+        // For previews: the card in a contrast theme (the theme Windows has now), and with the pointer over hotId
+        // and the keyboard on focusId.
+        public Bitmap RenderBitmap(float scale, bool dark, bool contrastTheme, string hotId, string focusId)
+        {
+            Bitmap b;
+            hot = hotId; focus = focusId; keyNav = focusId != null;
+            if (!contrastTheme) b = RenderBitmap(scale, dark);
+            else
+            {
+                contrast = true;
+                SetScale(scale, dark);
+                Compose(Meas, false);
+                b = new Bitmap(cardW + 2 * shadow, cardH + 2 * shadow, PixelFormat.Format32bppPArgb);
+                using (var g = Graphics.FromImage(b)) PaintAll(g);
+                contrast = false;
+            }
+            hot = null; focus = null; keyNav = false;
+            return b;
+        }
+
+        // Windows' Text size setting (Settings > Accessibility > Text size), from 1 to 2.25. The card grows with it.
+        internal static float TextScale()
+        {
+            try
+            {
+                using (var k = Registry.CurrentUser.OpenSubKey(@"Software\Microsoft\Accessibility"))
+                {
+                    object v = k == null ? null : k.GetValue("TextScaleFactor");
+                    if (v is int) return Math.Max(100, Math.Min(225, (int)v)) / 100f;
+                }
+            }
+            catch (Exception ex) { Log.Write("Text size setting could not be read; using 100%."); Log.Write(ex); }
+            return 1f;
         }
 
         public void Render()
@@ -1514,11 +1759,10 @@ namespace RingLightApp
             // the height at full size follows from the present one.
             if (fullScale > 0f && clampTo.Height > 200)
             {
-                float room = clampTo.Height - 16f * fullScale, natural = cardH * fullScale / s;
-                float want = natural > room ? Math.Max(0.5f * fullScale, fullScale * room / natural) : fullScale;
+                float want = FitScale(fullScale, cardH * fullScale / s, clampTo.Height);
                 if (Math.Abs(want - s) > 0.004f * fullScale) { SetScale(want, darkNow); Compose(Meas, false); }
             }
-            int margin = (int)Math.Round(8 * s);
+            int margin = (int)Math.Round(Kit.Space3 * s);
             int cx = anchorX - cardW / 2, cy = anchorBottom ? anchorY - cardH : anchorY;
             cx = Math.Max(clampTo.Left + margin, Math.Min(cx, clampTo.Right - margin - cardW));
             cy = Math.Max(clampTo.Top + margin, Math.Min(cy, clampTo.Bottom - margin - cardH));
@@ -1530,14 +1774,25 @@ namespace RingLightApp
             Present(true, Rectangle.Empty);
         }
 
+        // The scale that fits a card of height natural (at scale full) into a screen area room pixels tall, keeping a
+        // margin, but never below half size.
+        internal static float FitScale(float full, float natural, int room)
+        {
+            float space = room - Kit.Space5 * full;
+            return natural > space ? Math.Max(0.5f * full, full * space / natural) : full;
+        }
+
         // ax is the horizontal centre of the card; ay is its top edge, or its bottom edge when bottom=true.
         public void ShowAt(int ax, int ay, bool bottom, Rectangle clamp, float scale, bool dark, bool activate)
         {
             if (!IsHandleCreated) { IntPtr h = Handle; GC.KeepAlive(h); }
+            // the card grows with Windows' Text size; Render shrinks it back if it would not fit the screen
+            scale *= TextScale();
+            contrast = SystemInformation.HighContrast;
             fullScale = scale; darkNow = dark;
             SetScale(scale, dark);
             anchorX = ax; anchorY = ay; anchorBottom = bottom; clampTo = clamp;
-            hot = null; drag = null; pressed = null;
+            hot = null; drag = null; pressed = null; focus = null; keyNav = false;
             Render();
             if (!Visible) Show();
             if (activate) { Activate(); Native.SetForegroundWindow(Handle); }
@@ -1557,9 +1812,15 @@ namespace RingLightApp
             return null;
         }
 
-        Hit Find(string id)
+        internal Hit Find(string id)
         {
             foreach (var h in hits) if (h.Id == id) return h;
+            return null;
+        }
+
+        internal Hit FindStop(string id)
+        {
+            foreach (var h in stops) if (h.Id == id) return h;
             return null;
         }
 
@@ -1575,10 +1836,13 @@ namespace RingLightApp
             if (e.Button != MouseButtons.Left) return;
             // a click that follows at once on one that moved the controls under the pointer: see OnMouseUp
             if (sinceShift.IsRunning && sinceShift.ElapsedMilliseconds < SystemInformation.DoubleClickTime && Cursor.Position == shiftAt) return;
+            bool wasKeys = keyNav;
+            keyNav = false;   // the focus outline is for the keyboard only
             var h = HitAt(e.X - shadow, e.Y - shadow);
-            if (h == null) return;
+            if (h == null) { if (wasKeys) Redraw(); return; }
             if (h.Slider) { drag = h.Id; SlideTo(h, e.X - shadow); }
             else pressed = h.Id;
+            Render();   // the pressed state
         }
 
         protected override void OnMouseMove(MouseEventArgs e)
@@ -1598,11 +1862,11 @@ namespace RingLightApp
         protected override void OnMouseUp(MouseEventArgs e)
         {
             base.OnMouseUp(e);
-            if (drag != null) { drag = null; return; }
+            if (drag != null) { drag = null; Render(); return; }
             if (pressed == null) return;
             string p = pressed; pressed = null;
             var h = HitAt(e.X - shadow, e.Y - shadow);
-            if (h == null || h.Id != p || Clicked == null) return;
+            if (h == null || h.Id != p || Clicked == null) { Render(); return; }
             Clicked(p);
             if (IsDisposed || !Visible) return;   // the click was Quit, or closed the controls
             // The click may have moved the controls under the pointer: opened from the tray, the card grows
@@ -1647,6 +1911,62 @@ namespace RingLightApp
             if (e.KeyCode == Keys.Escape) HidePanel();
             base.OnKeyDown(e);
         }
+
+        // The keyboard: Tab and Shift+Tab, or the down and up arrow keys, move between the controls; Space or Enter
+        // clicks the one with the focus (flips a switch, picks a choice, opens a list); the left and right arrow keys
+        // move a slider or a stepper. Esc closes the card (OnKeyDown).
+        protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
+        {
+            if (Visible && HandleKey(keyData)) return true;
+            return base.ProcessCmdKey(ref msg, keyData);
+        }
+
+        internal bool HandleKey(Keys keys)
+        {
+            if ((keys & (Keys.Control | Keys.Alt)) != 0 || stops.Count == 0) return false;
+            Keys key = keys & Keys.KeyCode;
+            if (key == Keys.Tab || key == Keys.Down || key == Keys.Up)
+            {
+                int step = key == Keys.Up || (key == Keys.Tab && (keys & Keys.Shift) != 0) ? -1 : 1, at = -1;
+                for (int i = 0; i < stops.Count; i++) if (stops[i].Id == focus) at = i;
+                // the first key press shows where the focus is; after that, each press moves it
+                if (at < 0) at = step > 0 ? 0 : stops.Count - 1;
+                else if (keyNav) at = (at + step + stops.Count) % stops.Count;
+                focus = stops[at].Id; keyNav = true; hot = null;
+                Redraw();
+                return true;
+            }
+            Hit f = keyNav ? FindStop(focus) : null;
+            if (f == null) return false;
+            if (key == Keys.Left || key == Keys.Right)
+            {
+                int dir = key == Keys.Right ? 1 : -1;
+                if (f.Slider && Slid != null)
+                {
+                    int v = f.Id == "brightness" ? Brightness : f.Id == "temp" ? Temp : Dim;
+                    Slid(f.Id, Math.Max(0, Math.Min(100, v + dir * KeyStep)));
+                }
+                else if (f.Stepper && Clicked != null)
+                {
+                    string end = dir > 0 ? "+" : "-";
+                    if (Find(f.Id + end) != null) Clicked(f.Id + end);   // not past its limit
+                }
+                Redraw();
+                return true;
+            }
+            if ((key == Keys.Space || key == Keys.Enter) && !f.Slider && !f.Stepper && Clicked != null)
+            {
+                Clicked(f.Id);
+                Redraw();
+                return true;
+            }
+            return false;
+        }
+
+        void Redraw() { if (!IsDisposed && Visible) Render(); }
+
+        // How far one press of an arrow key moves a slider, out of 100.
+        const int KeyStep = 5;
 
         protected override void OnDeactivate(EventArgs e)
         {
@@ -2507,6 +2827,9 @@ namespace RingLightApp
     // ------------------------------------------------------------------ the app
     public class App : ApplicationContext
     {
+        // The version: raised with every build, with a line in CHANGELOG.md and one in design/DECISIONS.md saying why.
+        public const string Version = "0.3.0";
+
         public static string LaunchCommand = "";
         const string RunKey = @"Software\Microsoft\Windows\CurrentVersion\Run";
         static EventWaitHandle showEvent, quitEvent, statusEvent;
@@ -3008,17 +3331,28 @@ namespace RingLightApp
         }
 
         string ScreenName() { int i = ClampScreen(); return i == 0 ? "Main screen" : "Screen " + (i + 1); }
+        bool screenOpen;   // the Screen list inside More options is opened out (not saved: it starts closed)
 
         void SyncPanel(bool render)
         {
             panel.LightOn = EffectiveOn; panel.Auto = s.Auto;
-            panel.AutoNote = autoFailed ? "unavailable, click to retry" : "when your camera is on";
+            // When Windows would not report the camera, choosing Automatically again is how to retry, so it stays a
+            // normal choice and its note says so.
+            panel.AutoNote = autoFailed ? "didn't start; choose to retry" : "when your camera is on";
             panel.Brightness = s.Brightness; panel.Temp = s.Temp; panel.Dim = s.Dim;
             panel.Recede = s.Recede; panel.HideCapture = s.HideCapture; panel.Boost = s.Boost; panel.More = s.More;
             panel.SchedOpen = s.SchedOpen; panel.LowLight = light.Available;
             panel.CaptureAvailable = LayeredWindow.CanHideFromCapture;
             panel.Startup = startupOn; panel.HotkeyLine = HotkeyLine();
             panel.MultiScreen = mons.Count > 1; panel.ScreenLabel = ScreenName();
+            panel.Screen = ClampScreen(); panel.ScreenOpen = screenOpen && mons.Count > 1;
+            var names = new string[mons.Count]; var notes = new string[mons.Count];
+            for (int i = 0; i < mons.Count; i++)
+            {
+                names[i] = i == 0 ? "Main screen" : "Screen " + (i + 1);
+                notes[i] = mons[i].Bounds.Width + " \u00D7 " + mons[i].Bounds.Height;
+            }
+            panel.ScreenNames = names; panel.ScreenNotes = notes;
             int st = booster.State;
             panel.BoostAvailable = st != 3;
             panel.BoostNote = booster.Active ? "This screen is at full brightness for now"
@@ -3034,6 +3368,8 @@ namespace RingLightApp
                 int wm = ChosenWhen();
                 panel.When = wm;
                 panel.LuxText = s.LuxOn + " lux"; panel.MarginText = s.Margin + " min";
+                panel.LuxAtMin = StepLux(s.LuxOn, false) == s.LuxOn; panel.LuxAtMax = StepLux(s.LuxOn, true) == s.LuxOn;
+                panel.MarginAtMin = s.Margin <= 0; panel.MarginAtMax = s.Margin >= 120;
                 panel.FromText = TimeText(s.From); panel.ToText = TimeText(s.To);
                 panel.WhenNote = ""; panel.WhenPlace = "";
                 if (wm == 1)
@@ -3129,6 +3465,19 @@ namespace RingLightApp
 
         void OnPanelClick(string id)
         {
+            if (id.StartsWith("scr:"))
+            {
+                // a screen picked from the Screen list: the light moves there, and the controls follow it
+                int pick;
+                if (int.TryParse(id.Substring(4), out pick) && pick >= 0 && pick < mons.Count && pick != ClampScreen())
+                {
+                    s.Screen = pick;
+                    reopenPanel = ring.Visible; displayDirty = true;
+                }
+                MarkSave();
+                SyncPanel(true);
+                return;
+            }
             if (id.StartsWith("when:"))
             {
                 // one of the schedule choices; "in low light" is only offered where there is a light sensor
@@ -3159,10 +3508,7 @@ namespace RingLightApp
                     s.From = (s.From + (id.EndsWith("+") ? 15 : 1425)) % 1440; Rethink(); break;
                 case "to-": case "to+":
                     s.To = (s.To + (id.EndsWith("+") ? 15 : 1425)) % 1440; Rethink(); break;
-                case "screen":
-                    s.Screen = (ClampScreen() + 1) % Math.Max(1, mons.Count);
-                    reopenPanel = ring.Visible; displayDirty = true;   // follow the light to its new screen
-                    break;
+                case "screen": screenOpen = !screenOpen; break;
             }
             MarkSave();
             SyncPanel(true);
@@ -3222,7 +3568,7 @@ namespace RingLightApp
                     g.SmoothingMode = SmoothingMode.AntiAlias;
                     g.Clear(Color.Transparent);
                     using (var p = Gfx.RoundRect(4.5f, 7.5f, 23f, 17f, 6f))
-                    using (var pen = new Pen(lightTaskbar ? Color.FromArgb(176, 104, 0) : Color.FromArgb(255, 228, 176), 5f)) g.DrawPath(pen, p);
+                    using (var pen = new Pen(Kit.C(lightTaskbar ? Kit.RinglightAmber : Kit.RinglightGlow), Kit.TrayStroke)) g.DrawPath(pen, p);
                 }
                 IntPtr h = bmp.GetHicon();
                 try { using (var tmp = Icon.FromHandle(h)) return (Icon)tmp.Clone(); }
@@ -3277,7 +3623,7 @@ namespace RingLightApp
                 bool on = EffectiveOn;
                 int wm = WhenMode();
                 string[] names = { "always", "in low light", "sunset to sunrise", "set hours" };
-                sb.AppendLine("RingLight status at " + now.ToString("yyyy-MM-dd HH:mm:ss"));
+                sb.AppendLine("RingLight " + Version + " status at " + now.ToString("yyyy-MM-dd HH:mm:ss"));
                 sb.AppendLine("light: " + (on ? "on" : "off") + " (" + StateLine() + ")");
                 sb.AppendLine("ring window showing: " + ring.Visible + ", opacity " + (int)alpha + " of 255");
                 sb.AppendLine("mode: " + (s.Auto ? "automatic" : "manual"));
@@ -3406,7 +3752,7 @@ namespace RingLightApp
             var r = HandleWindow.RectFor(work, rr, sc, 500);
             using (var pill = new Bitmap(r.Width, r.Height, PixelFormat.Format32bppPArgb))
             {
-                using (var g = Graphics.FromImage(pill)) { g.Clear(Color.Transparent); HandleWindow.DrawPill(g, r.Width, r.Height, false); }
+                using (var g = Graphics.FromImage(pill)) { g.Clear(Color.Transparent); HandleWindow.DrawPill(g, r.Width, r.Height, false, false); }
                 using (var g = Graphics.FromImage(desk)) g.DrawImageUnscaled(pill, r.X, r.Y);
             }
         }
@@ -3425,16 +3771,17 @@ namespace RingLightApp
             }
         }
 
-        static void Fill(PanelWindow p, bool more)
+        internal static void Fill(PanelWindow p, bool more)
         {
             p.LightOn = true; p.Auto = false; p.Brightness = 42; p.Temp = 47; p.Dim = 30;
             p.Recede = true; p.HideCapture = true; p.Boost = false; p.BoostAvailable = true; p.Startup = false; p.More = more;
             p.MultiScreen = true; p.ScreenLabel = "Main screen"; p.Subtitle = "On"; p.BoostNote = "Full screen brightness while the light is on";
+            p.ScreenNames = new[] { "Main screen", "Screen 2" }; p.ScreenNotes = new[] { "2560 \u00D7 1440", "1920 \u00D7 1080" }; p.Screen = 0; p.ScreenOpen = false;
             p.HotkeyLine = "Ctrl+Alt+L turns it on or off";
         }
 
         // The controls in automatic mode, with one of the four schedules chosen.
-        static void Sched(PanelWindow p, int when)
+        internal static void Sched(PanelWindow p, int when)
         {
             Fill(p, false);
             p.Auto = true; p.When = when; p.LightOn = when != 2; p.SchedOpen = true; p.LowLight = true;
@@ -3508,6 +3855,73 @@ namespace RingLightApp
                 }
                 canvas.Save(Path.Combine(dir, "p9-schedule.png"), ImageFormat.Png);
             }
+            // the Screen list opened out (dark, then light), and the states for things that can't be used or can't go
+            // further: no light sensor, the sunset margin at 0, and automatic mode that Windows would not start
+            using (var canvas = new Bitmap(1528, 760, PixelFormat.Format32bppArgb))
+            {
+                using (var g = Graphics.FromImage(canvas))
+                using (var p = new PanelWindow(IntPtr.Zero))
+                {
+                    g.Clear(Color.FromArgb(44, 46, 54));
+                    foreach (bool dark in new[] { true, false })
+                    {
+                        Fill(p, true); p.ScreenOpen = true; p.Screen = 1; p.ScreenLabel = "Screen 2";
+                        using (var b = p.RenderBitmap(1f, dark)) g.DrawImageUnscaled(b, 6 + (dark ? 0 : 380), 6);
+                    }
+                    Sched(p, 2); p.LowLight = false; p.MarginText = "0 min"; p.MarginAtMin = true;
+                    using (var b = p.RenderBitmap(1f, true)) g.DrawImageUnscaled(b, 6 + 760, 6);
+                    Fill(p, false); p.AutoNote = "didn't start; choose to retry";
+                    using (var b = p.RenderBitmap(1f, true)) g.DrawImageUnscaled(b, 6 + 1140, 6);
+                }
+                canvas.Save(Path.Combine(dir, "p10-screens-and-limits.png"), ImageFormat.Png);
+            }
+            // the keyboard focus outline on each kind of stop: a choice (dark), a slider (light), a stepper (dark),
+            // and the stepper arrows' 28 by 28 hover area
+            using (var canvas = new Bitmap(1528, 760, PixelFormat.Format32bppArgb))
+            {
+                using (var g = Graphics.FromImage(canvas))
+                using (var p = new PanelWindow(IntPtr.Zero))
+                {
+                    g.Clear(Color.FromArgb(44, 46, 54));
+                    Fill(p, false); p.Auto = true; p.SchedOpen = false;
+                    using (var b = p.RenderBitmap(1f, true, false, null, "manual")) g.DrawImageUnscaled(b, 6, 6);
+                    using (var b = p.RenderBitmap(1f, false, false, null, "brightness")) g.DrawImageUnscaled(b, 386, 6);
+                    Sched(p, 2);
+                    using (var b = p.RenderBitmap(1f, true, false, null, "margin")) g.DrawImageUnscaled(b, 766, 6);
+                    using (var b = p.RenderBitmap(1f, true, false, "margin+", null)) g.DrawImageUnscaled(b, 1146, 6);
+                }
+                canvas.Save(Path.Combine(dir, "p11-keyboard-and-click-targets.png"), ImageFormat.Png);
+            }
+            // a Windows contrast theme (the one Windows has now; on a PC without one, Windows' default colours):
+            // More options open with a switch that can't be used, the pointer over a choice, the keyboard on a slider,
+            // and the light off
+            using (var canvas = new Bitmap(1148, 800, PixelFormat.Format32bppArgb))
+            {
+                using (var g = Graphics.FromImage(canvas))
+                using (var p = new PanelWindow(IntPtr.Zero))
+                {
+                    g.Clear(Color.FromArgb(44, 46, 54));
+                    Fill(p, true); p.BoostAvailable = false; p.BoostNote = "Not supported by this screen";
+                    using (var b = p.RenderBitmap(1f, true, true, "manual", null)) g.DrawImageUnscaled(b, 6, 6);
+                    using (var b = p.RenderBitmap(1f, true, true, null, "dim")) g.DrawImageUnscaled(b, 386, 6);
+                    p.LightOn = false; p.Subtitle = "Off"; p.Startup = true;
+                    using (var b = p.RenderBitmap(1f, true, true, null, "startup")) g.DrawImageUnscaled(b, 766, 6);
+                }
+                canvas.Save(Path.Combine(dir, "p12-contrast-theme.png"), ImageFormat.Png);
+            }
+            // Windows' Text size at 150%: the whole card grows
+            using (var canvas = new Bitmap(940, 900, PixelFormat.Format32bppArgb))
+            {
+                using (var g = Graphics.FromImage(canvas))
+                using (var p = new PanelWindow(IntPtr.Zero))
+                {
+                    g.Clear(Color.FromArgb(44, 46, 54));
+                    Sched(p, 2);
+                    using (var b = p.RenderBitmap(1f, true)) g.DrawImageUnscaled(b, 6, 6);
+                    using (var b = p.RenderBitmap(1.5f, true)) g.DrawImageUnscaled(b, 386, 6);
+                }
+                canvas.Save(Path.Combine(dir, "p13-text-size-150.png"), ImageFormat.Png);
+            }
             // the laptop panel: 125% scaling
             using (var desk = Desktop(w, h, 60, 1.25f))
             {
@@ -3522,6 +3936,195 @@ namespace RingLightApp
                 }
                 desk.Save(Path.Combine(dir, "p8-scale-125.png"), ImageFormat.Png);
             }
+        }
+    }
+
+    // Automatic tests for the controls card: run with "RingLight.exe -Test <folder>". They write tests.txt there and
+    // end with exit code 1 if any test fails. They draw nothing on screen.
+    public static class Tests
+    {
+        static readonly List<string> report = new List<string>();
+        static int failed;
+
+        static void Check(string name, bool ok, string detail)
+        {
+            report.Add((ok ? "PASS  " : "FAIL  ") + name + (ok || detail == null ? "" : "  (" + detail + ")"));
+            if (!ok) failed++;
+        }
+
+        // A card with the schedule and More options both open, so every kind of stop is there.
+        static PanelWindow Card(List<string> clicks, List<string> slides)
+        {
+            var p = new PanelWindow(IntPtr.Zero);
+            Preview.Sched(p, 2);
+            p.More = true; p.BoostAvailable = false; p.BoostNote = "Not supported by this screen";
+            p.Clicked = id => clicks.Add(id);
+            p.Slid = (id, v) => slides.Add(id + "=" + v);
+            using (p.RenderBitmap(1f, true)) { }   // lays it out
+            return p;
+        }
+
+        static void Relayout(PanelWindow p) { using (p.RenderBitmap(1f, true)) { } }
+
+        static string Ids(PanelWindow p) { var ids = new List<string>(); foreach (var h in p.Stops) ids.Add(h.Id); return string.Join(" ", ids.ToArray()); }
+
+        public static int Run(string dir)
+        {
+            Directory.CreateDirectory(dir);
+            report.Clear(); failed = 0;
+            try { All(); }
+            catch (Exception ex) { Check("the tests ran to the end", false, ex.GetType().Name + ": " + ex.Message); Log.Write(ex); }
+            report.Add("");
+            report.Add(failed == 0 ? "All tests passed." : failed + " test(s) failed.");
+            File.WriteAllLines(Path.Combine(dir, "tests.txt"), report.ToArray());
+            return failed == 0 ? 0 : 1;
+        }
+
+        static void All()
+        {
+            var clicks = new List<string>(); var slides = new List<string>();
+
+            // ---- keyboard: the Tab order
+            using (var p = Card(clicks, slides))
+            {
+                // In low light can't be used on this card (no light sensor is set), and Boost can't be used: neither is a stop
+                p.LowLight = false; Relayout(p);
+                string want = "power brightness temp auto manual sched when:0 when:2 when:3 margin more dim recede capture startup screen quit";
+                Check("Tab order is top to bottom, and skips what can't be used", Ids(p) == want, Ids(p));
+                Check("no focus outline before a key is pressed", !p.KeyNav && p.FocusId == null, null);
+                p.HandleKey(Keys.Tab);
+                Check("first Tab shows the focus on the first control", p.KeyNav && p.FocusId == "power", p.FocusId);
+                p.HandleKey(Keys.Tab);
+                Check("Tab moves to the next control", p.FocusId == "brightness", p.FocusId);
+                p.HandleKey(Keys.Tab | Keys.Shift); p.HandleKey(Keys.Tab | Keys.Shift);
+                Check("Shift+Tab wraps from the first control to the last", p.FocusId == "quit", p.FocusId);
+                p.HandleKey(Keys.Tab);
+                Check("Tab wraps from the last control to the first", p.FocusId == "power", p.FocusId);
+                p.HandleKey(Keys.Down); p.HandleKey(Keys.Down); p.HandleKey(Keys.Up);
+                Check("the down and up arrow keys move like Tab and Shift+Tab", p.FocusId == "brightness", p.FocusId);
+                int n = p.Stops.Count;
+                for (int i = 0; i < n; i++) p.HandleKey(Keys.Tab);
+                Check("Tab visits every control once and comes back round", p.FocusId == "brightness", p.FocusId);
+                Check("Ctrl and Alt key presses are left alone", !p.HandleKey(Keys.Tab | Keys.Control) && !p.HandleKey(Keys.Tab | Keys.Alt), null);
+            }
+
+            // ---- keyboard: sliders
+            clicks.Clear(); slides.Clear();
+            using (var p = Card(clicks, slides))
+            {
+                p.HandleKey(Keys.Tab); p.HandleKey(Keys.Tab);   // brightness
+                p.Brightness = 42; p.HandleKey(Keys.Right);
+                p.Brightness = 42; p.HandleKey(Keys.Left);
+                p.Brightness = 98; p.HandleKey(Keys.Right);
+                p.Brightness = 2; p.HandleKey(Keys.Left);
+                Check("arrow keys move a slider 5 at a time and stop at 0 and 100",
+                    string.Join(" ", slides.ToArray()) == "brightness=47 brightness=37 brightness=100 brightness=0", string.Join(" ", slides.ToArray()));
+                slides.Clear();
+                p.HandleKey(Keys.Space); p.HandleKey(Keys.Enter);
+                Check("Space and Enter do nothing on a slider", clicks.Count == 0 && slides.Count == 0, string.Join(" ", clicks.ToArray()));
+                p.HandleKey(Keys.Tab); p.Temp = 50; p.HandleKey(Keys.Right);
+                Check("the colour slider moves with the arrow keys", slides.Count == 1 && slides[0] == "temp=55", string.Join(" ", slides.ToArray()));
+            }
+
+            // ---- keyboard: steppers, at and away from their limits
+            clicks.Clear(); slides.Clear();
+            using (var p = Card(clicks, slides))
+            {
+                while (p.FocusId != "margin") p.HandleKey(Keys.Tab);
+                p.HandleKey(Keys.Right); p.HandleKey(Keys.Left);
+                Check("arrow keys step a stepper", string.Join(" ", clicks.ToArray()) == "margin+ margin-", string.Join(" ", clicks.ToArray()));
+                clicks.Clear(); p.MarginAtMin = true; Relayout(p);
+                p.HandleKey(Keys.Left); p.HandleKey(Keys.Right);
+                Check("a stepper at its limit doesn't go past it", string.Join(" ", clicks.ToArray()) == "margin+", string.Join(" ", clicks.ToArray()));
+                clicks.Clear(); p.MarginAtMin = false; p.MarginAtMax = true; Relayout(p);
+                p.HandleKey(Keys.Right);
+                Check("a stepper at its top limit doesn't go past it", clicks.Count == 0, string.Join(" ", clicks.ToArray()));
+                clicks.Clear(); p.HandleKey(Keys.Space);
+                Check("Space does nothing on a stepper", clicks.Count == 0, string.Join(" ", clicks.ToArray()));
+            }
+
+            // ---- keyboard: Space and Enter click each kind of row
+            clicks.Clear(); slides.Clear();
+            using (var p = Card(clicks, slides))
+            {
+                foreach (string id in new[] { "power", "manual", "sched", "when:3", "more", "recede", "screen", "quit" })
+                {
+                    while (p.FocusId != id) p.HandleKey(Keys.Tab);
+                    p.HandleKey(Keys.Space); p.HandleKey(Keys.Enter);
+                }
+                string want = "power power manual manual sched sched when:3 when:3 more more recede recede screen screen quit quit";
+                Check("Space and Enter click a header, choice, list, section, switch and Quit", string.Join(" ", clicks.ToArray()) == want, string.Join(" ", clicks.ToArray()));
+                clicks.Clear(); p.HandleKey(Keys.A);
+                Check("other keys are left alone", clicks.Count == 0, null);
+            }
+
+            // ---- keyboard: the outline is for the keyboard only
+            using (var p = Card(clicks, slides))
+            {
+                p.HandleKey(Keys.Tab);
+                var down = typeof(Control).GetMethod("OnMouseDown", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
+                down.Invoke(p, new object[] { new MouseEventArgs(MouseButtons.Left, 1, 1, 1, 0) });
+                Check("a mouse click hides the focus outline", !p.KeyNav, null);
+                p.HandleKey(Keys.Tab);
+                Check("the next Tab shows it again where it was", p.KeyNav && p.FocusId == "power", p.FocusId);
+            }
+
+            // ---- click targets: each stepper arrow is 28 by 28
+            using (var p = Card(clicks, slides))
+            {
+                foreach (string id in new[] { "margin-", "margin+" })
+                {
+                    var h = p.Find(id);
+                    // 28 by 28 is what Blake chose (Apple's size for a Mac control), so it is written here, not read from the kit
+                    Check("stepper arrow " + id + " can be clicked across 28 by 28", h != null && h.R.Width >= 28f - 0.01f && h.R.Height >= 28f - 0.01f,
+                        h == null ? "missing" : h.R.Width + " by " + h.R.Height);
+                }
+                p.When = 3; p.WhenNote = ""; Relayout(p);
+                var to = p.Find("to+");
+                Check("the Set hours steppers still fit inside the card", to != null && to.R.Right <= Kit.CardWidth - Kit.Space3 + 0.01f, to == null ? "missing" : "ends at " + to.R.Right);
+                var from = p.Find("from+"); var toMinus = p.Find("to-");
+                Check("the Set hours arrows don't overlap", from != null && toMinus != null && from.R.Right <= toMinus.R.Left, null);
+            }
+
+            // ---- contrast theme: only the theme's colours
+            using (var p = Card(clicks, slides))
+            using (var normal = p.RenderBitmap(1f, true, false, null, null))
+            using (var hc = p.RenderBitmap(1f, true, true, "manual", "dim"))
+            {
+                var kitOnly = new[] { Kit.Pick(true, Kit.OnDark, Kit.OnLight), Kit.Pick(true, Kit.ActionDark, Kit.ActionLight), Kit.Pick(true, Kit.DangerDark, Kit.DangerLight) };
+                Check("the normal card uses the kit's own green, blue and red", Count(normal, kitOnly) > 0, null);
+                Check("a contrast theme uses none of the kit's own green, blue or red", Count(hc, kitOnly) == 0, Count(hc, kitOnly) + " pixels");
+                Check("a contrast theme draws the card in the theme's background", Count(hc, new[] { SystemColors.Window }) > 1000, null);
+                Check("a contrast theme draws things that are on in the theme's highlight", Count(hc, new[] { SystemColors.Highlight }) > 0, null);
+            }
+
+            // ---- text size
+            float t = PanelWindow.TextScale();
+            Check("the Text size setting reads between 100% and 225%", t >= 1f && t <= 2.25f, t.ToString());
+            foreach (float f in new[] { 1f, 1.5f, 2.25f })
+                using (var p = Card(clicks, slides))
+                using (var b = p.RenderBitmap(f, true))
+                {
+                    int shadow = (int)Math.Round(Kit.CardShadowSpread * f), w = b.Width - 2 * shadow, h = b.Height - 2 * shadow;
+                    Check("at Text size " + (int)(f * 100) + "% the whole card grows with it", Math.Abs(w - Kit.CardWidth * f) <= 1, w + " wide");
+                    // a 1080p screen less its taskbar, at 100% scaling
+                    float fit = PanelWindow.FitScale(f, h, 1032);
+                    Check("at Text size " + (int)(f * 100) + "% it shrinks back to fit a 1080p screen", h * fit / f <= 1032 - Kit.Space5 * fit + 1 && fit >= 0.5f * f,
+                        "scale " + fit.ToString("0.00") + ", " + (int)(h * fit / f) + " px tall");
+                }
+        }
+
+        static int Count(Bitmap b, Color[] colours)
+        {
+            int n = 0;
+            for (int y = 0; y < b.Height; y++)
+                for (int x = 0; x < b.Width; x++)
+                {
+                    Color c = b.GetPixel(x, y);
+                    if (c.A < 255) continue;
+                    foreach (var k in colours) if (c.R == k.R && c.G == k.G && c.B == k.B) { n++; break; }
+                }
+            return n;
         }
     }
 
@@ -3753,6 +4356,10 @@ try {
         $dir = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($Preview)
         [RingLightApp.Preview]::Run($dir); "Previews written to $dir"; return
     }
+    if ($Test) {
+        $dir = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($Test)
+        $failed = [RingLightApp.Tests]::Run($dir); Get-Content -LiteralPath (Join-Path $dir 'tests.txt'); exit $failed
+    }
     if ($SelfTest) {
         $dir = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($SelfTest)
         [RingLightApp.SelfTest]::Run($dir, $Screen); "Self-test written to $dir"; return
@@ -3771,7 +4378,7 @@ try {
 catch {
     # Only commands that still work where PowerShell is locked down are used here.
     $problem = "$_" -replace '\s*[\r\n]+\s*', ' | '
-    $diagnostic = $CompileOnly -or $Preview -or $SelfTest -or $Quit -or $Status
+    $diagnostic = $CompileOnly -or $Preview -or $Test -or $SelfTest -or $Quit -or $Status
     try {
         $folder = Join-Path $env:APPDATA 'RingLight'
         New-Item -ItemType Directory -Force -Path $folder | Out-Null
