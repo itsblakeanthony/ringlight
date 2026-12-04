@@ -40,7 +40,7 @@
   --text-body: 13px;  /* Row names, values, section headings (semibold), Quit (semibold) */
   --text-note: 12px;  /* Notes under or beside a row, the subtitle, the shortcut line */
   --card-width: 312px;  /* Width of the controls card */
-  --card-shadow: 24px;  /* How far the card's shadow spreads */
+  --card-shadow-spread: 24px;  /* How far the card's shadow spreads */
   --radius-card: 14px;  /* Corners of the controls card */
   --radius-small: 6px;  /* Corners of hover and pressed fills */
   --row-note: 20px;  /* A line of note text */
@@ -66,6 +66,8 @@
   --ring-margin: 4px;  /* Gap between the ring and the screen edge */
   --recede-hole: 150px;  /* Smallest radius of the clear area around the pointer */
   --recede-hole-extra: 70px;  /* Added to the clear area around the pointer, beyond 0.9 of the ring's width */
+  --halo-min: 6px;  /* Softness of the ring's glow at its least (it grows with the ring's width) */
+  --halo-max: 22px;  /* Softness of the ring's glow at its most */
   --tick: 11px;  /* The tick on a chosen option */
   --chevron-row: 5px;  /* Arrow on a disclosure row (half its height) */
   --chevron-stepper: 4px;  /* Arrow on a stepper (half its height) */

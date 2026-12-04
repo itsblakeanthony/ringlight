@@ -1,12 +1,19 @@
 // The RingLight kit check.
 //
 //   node design/kit.mjs          check the app against the kit; fails if anything is outside the kit,
-//                                was never measured, or the generated files are out of date
-//   node design/kit.mjs --write  also rewrites the generated files (design/tokens.css, design/KIT-INDEX.md)
+//                                was never measured, or a generated part is out of date
+//   node design/kit.mjs --write  also rewrites the generated parts: the Kit class inside RingLight.cs,
+//                                design/tokens.css and design/KIT-INDEX.md
 //
-// It reads every class in RingLight.cs and Program.cs. Each class must be listed in tokens.json under "measure",
-// so a new class can never be skipped by accident. In the classes that draw, every colour, size and font must be
-// a kit value, every part in the kit must be found, and every method that draws must belong to a part.
+// The kit lives in design/tokens.json. From it this script writes the Kit class into RingLight.cs, so the app reads
+// every colour, size and font by name (Kit.Space4, Kit.ActionDark, ...). The check then reads every class in
+// RingLight.cs and Program.cs. Each class must be listed in tokens.json under "measure", so a new class can never be
+// skipped by accident. In the classes that draw:
+//   - no colour may be typed in as numbers, or taken from outside the kit (named Windows colours, brushes, pens);
+//   - no size may be typed in as a number times the screen scale (16 * s): it must be a Kit size;
+//   - fonts and text sizes must be Kit fonts and Kit text sizes;
+//   - every kit part must be found in the code, and every method that draws must belong to a kit part.
+// It also measures text contrast against the card, in both themes.
 
 import fs from 'node:fs';
 import path from 'node:path';
@@ -17,27 +24,63 @@ const root = path.resolve(here, '..');
 const write = process.argv.includes('--write');
 const kit = JSON.parse(fs.readFileSync(path.join(here, 'tokens.json'), 'utf8'));
 const SOURCES = ['RingLight.cs', 'Program.cs'];
+const KIT_FILE = 'RingLight.cs';
 
 const failures = [];
 const fail = (msg) => failures.push(msg);
-
-// ---------------------------------------------------------------- the kit's allowed values
 const hex = (h) => h.replace('#', '').toUpperCase();
-const argbKey = (a, r, g, b) => `${a}:${r}:${g}:${b}`;
-const fromHex = (h, a = 255) => { const x = hex(h); return argbKey(a, parseInt(x.slice(0, 2), 16), parseInt(x.slice(2, 4), 16), parseInt(x.slice(4, 6), 16)); };
+const pascal = (name) => name.split('-').map((w) => w[0].toUpperCase() + w.slice(1)).join('');
+const colourName = (token) => pascal(token.replace(/^color-/, ''));
+const num = (v) => { const t = String(v); return (t.includes('.') ? t : t) + 'f'; };
 
-const colourTokens = new Map();   // argb key -> token names
-const addColour = (key, name) => { if (!colourTokens.has(key)) colourTokens.set(key, []); colourTokens.get(key).push(name); };
-for (const [name, c] of Object.entries(kit.colours)) {
-  for (const theme of ['dark', 'light', 'both']) if (c[theme]) addColour(fromHex(c[theme][0], c[theme][1]), `${name} (${theme})`);
+// ---------------------------------------------------------------- the generated Kit class
+function kitClass() {
+  const out = [];
+  out.push('    // <kit> ---------------------------------------------------------- the design kit');
+  out.push('    // GENERATED from design/tokens.json by "node design/kit.mjs --write". Do not edit by hand: change tokens.json.');
+  out.push('    // Sizes are pixels at 100% scaling: multiply them by the screen\'s scale. Colours are 0xAARRGGBB.');
+  out.push('    // DESIGN.md says what each one is for.');
+  out.push('    static class Kit');
+  out.push('    {');
+  out.push(`        public const string FontRegular = "${kit.font.regular}", FontSemibold = "${kit.font.semibold}";`);
+  for (const [n, v] of Object.entries(kit.text)) out.push(`        public const float ${pascal(n)} = ${num(v.px)};   // ${v.job}`);
+  out.push(`        public const float ${Object.entries(kit.space).map(([n, v]) => `${pascal(n)} = ${num(v)}`).join(', ')};`);
+  for (const [n, v] of Object.entries(kit.sizes)) out.push(`        public const float ${pascal(n)} = ${num(v.px)};   // ${v.job}`);
+  const argb = ([h, a]) => '0x' + a.toString(16).padStart(2, '0').toUpperCase() + hex(h);
+  for (const [n, c] of Object.entries(kit.light)) if (c.hex) out.push(`        public const uint ${pascal(n)} = ${argb([c.hex, 255])};   // ${c.job}`);
+  for (const [n, c] of Object.entries(kit.colours)) {
+    if (c.both) out.push(`        public const uint ${colourName(n)} = ${argb(c.both)};   // ${c.job}`);
+    else out.push(`        public const uint ${colourName(n)}Dark = ${argb(c.dark)}, ${colourName(n)}Light = ${argb(c.light)};   // ${c.job}`);
+  }
+  for (const [n, a] of Object.entries(kit.alphas)) out.push(`        public const int Alpha${pascal(n)} = ${a.value};   // ${a.job}`);
+  const stops = kit.light['slider-stops'].stops;
+  out.push(`        // ${kit.light['slider-stops'].job}`);
+  out.push(`        public static readonly float[] SliderPos = { ${stops.map(([p]) => num(p)).join(', ')} };`);
+  out.push(`        public static readonly int[][] SliderCol = {`);
+  for (let i = 0; i < stops.length; i += 4)
+    out.push('            ' + stops.slice(i, i + 4).map(([, h]) => { const x = hex(h); return `new[] { ${parseInt(x.slice(0, 2), 16)}, ${parseInt(x.slice(2, 4), 16)}, ${parseInt(x.slice(4, 6), 16)} }`; }).join(', ') + (i + 4 < stops.length ? ',' : ' };'));
+  out.push('        public static Color C(uint argb) { return Color.FromArgb(unchecked((int)argb)); }');
+  out.push('        public static Color Pick(bool dark, uint darkColour, uint lightColour) { return C(dark ? darkColour : lightColour); }');
+  out.push('    }');
+  out.push('    // </kit>');
+  return out.join('\n');
 }
-for (const [name, c] of Object.entries(kit.light)) {
-  if (c.hex) addColour(fromHex(c.hex), name);
-  if (c.stops) c.stops.forEach(([p, h]) => addColour(fromHex(h), `${name} at ${p}`));
+const KIT_START = '    // <kit> ', KIT_END = '    // </kit>';
+{
+  const p = path.join(root, KIT_FILE);
+  const src = fs.readFileSync(p, 'utf8').replace(/\r\n/g, '\n');
+  const a = src.indexOf(KIT_START), b = src.indexOf(KIT_END);
+  if (a < 0 || b < 0) fail(`${KIT_FILE} has no Kit class (the lines between "// <kit>" and "// </kit>"), so the app can't read the kit.`);
+  else {
+    const now = src.slice(a, b + KIT_END.length), want = kitClass();
+    if (now !== want) {
+      if (write) fs.writeFileSync(p, src.slice(0, a) + want + src.slice(b + KIT_END.length));
+      else fail(`The Kit class in ${KIT_FILE} doesn't match design/tokens.json. Run: node design/kit.mjs --write`);
+    }
+  }
 }
-const alphaTokens = new Map(Object.entries(kit.alphas).map(([n, a]) => [a.value, n]));
 
-// Text contrast: every text colour must stand out from the card by kit.contrast.min, in both themes.
+// ---------------------------------------------------------------- text contrast
 const contrastReport = [];
 {
   const lin = (v) => { v /= 255; return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; };
@@ -58,18 +101,10 @@ const contrastReport = [];
   }
 }
 
-const sizeTokens = new Map();     // number -> token names
-const addSize = (v, name) => { if (!sizeTokens.has(v)) sizeTokens.set(v, []); sizeTokens.get(v).push(name); };
-for (const [n, v] of Object.entries(kit.space)) addSize(v, n);
-for (const [n, v] of Object.entries(kit.text)) addSize(v.px, n);
-for (const [n, v] of Object.entries(kit.sizes)) addSize(v.px, n);
-const textSizes = new Set(Object.values(kit.text).map((t) => t.px));
-const fonts = new Set(Object.values(kit.font));
-
-const measure = kit.measure;
-const mode = (cls) => cls in measure['sizes-and-colours'] ? 'all' : cls in measure['colours-only'] ? 'colours' : cls in measure['not-ui'] ? 'skip' : null;
-
 // ---------------------------------------------------------------- read the source into classes and methods
+const measure = kit.measure;
+const mode = (cls) => cls in measure['sizes-and-colours'] ? 'all' : cls in measure['colours-only'] ? 'colours'
+  : cls in measure['not-ui'] ? 'skip' : cls in (measure.kit || {}) ? 'kit' : null;
 const KEYWORDS = new Set(['if', 'for', 'foreach', 'while', 'switch', 'using', 'return', 'new', 'catch', 'lock', 'else', 'try']);
 const lines = [];
 for (const file of SOURCES) {
@@ -81,18 +116,17 @@ for (const file of SOURCES) {
     const m = src.match(/^        (?:\[[^\]]*\]\s*)?(?:(?:public|private|protected|internal|static|override|virtual|readonly|extern|unsafe)\s+)*[\w<>\[\],.]+\s+(\w+)\s*\(/);
     if (m && !KEYWORDS.has(m[1]) && !/;\s*$/.test(src) && !/=/.test(src.split('(')[0])) method = m[1];
     else if (/^        \S/.test(src) && !/^        [{}]/.test(src) && !/^        \/\//.test(src) && !m) method = null;
-    lines.push({ file, n: i + 1, src, cls, method });
+    lines.push({ file, n: i + 1, src, code: src.replace(/\/\/.*$/, '').replace(/"(?:[^"\\]|\\.)*"/g, '""'), cls, method });
   });
 }
 const where = (l) => `${l.file} line ${l.n} (${l.cls}${l.method ? '.' + l.method : ''})`;
-
 const classes = new Set(lines.map((l) => l.cls).filter(Boolean));
 for (const cls of classes) if (!mode(cls)) fail(`Class ${cls} is not in the kit's measure list, so nothing in it would be checked. Add it to "measure" in tokens.json.`);
-for (const group of ['sizes-and-colours', 'colours-only', 'not-ui'])
-  for (const cls of Object.keys(measure[group])) if (!classes.has(cls)) fail(`tokens.json lists class ${cls} under "${group}", but it is not in the code.`);
+for (const group of ['sizes-and-colours', 'colours-only', 'not-ui', 'kit'])
+  for (const cls of Object.keys(measure[group] || {})) if (!classes.has(cls)) fail(`tokens.json lists class ${cls} under "${group}", but it is not in the code.`);
 
-// ---------------------------------------------------------------- colours
-function argsOf(src, start) {           // the text between the brackets that open at src[start]
+// ---------------------------------------------------------------- colours, sizes and fonts
+function argsOf(src, start) {
   let depth = 0;
   for (let i = start; i < src.length; i++) {
     if (src[i] === '(') depth++;
@@ -109,85 +143,39 @@ function splitTop(s) {
   }
   out.push(cur.trim()); return out;
 }
-const options = (arg) => { const t = arg.match(/\?\s*([^:]+):\s*(.+)$/); return t ? [t[1].trim(), t[2].trim()] : [arg]; };
-const isNum = (s) => /^\d+$/.test(s);
-const named = { White: argbKey(255, 255, 255, 255), Black: argbKey(255, 0, 0, 0), Transparent: argbKey(0, 255, 255, 255) };
+const hasNumber = (s) => /(?<![\w.])\d+(\.\d+)?f?(?![\w.])/.test(s.replace(/\bKit\.\w+/g, ''));
 
-const colourUse = new Map(); const sizeUse = new Map(); const skipped = new Map();
-const note = (map, key, l) => { if (!map.has(key)) map.set(key, []); map.get(key).push(l); };
-const describe = (k) => { const [a, r, g, b] = k.split(':').map(Number); return '#' + [r, g, b].map((v) => v.toString(16).padStart(2, '0')).join('').toUpperCase() + (a === 255 ? '' : ` at alpha ${a}`); };
-
+const kitUse = new Map();   // Kit name -> lines
+let measuredLines = 0;
 for (const l of lines) {
   const md = mode(l.cls);
-  if (!md) continue;
-  const found = [];
-  for (const m of l.src.matchAll(/Color\.FromArgb\(/g)) {
-    if (l.cls === 'Tint') break;           // Tint works the light's colour out from its table, checked below
-    const inner = argsOf(l.src, m.index + 'Color.FromArgb'.length);
-    if (inner == null) { found.push({ bad: 'a colour the check could not read' }); continue; }
+  if (md === 'kit' || md === 'skip' || !md) continue;
+  measuredLines++;
+  for (const m of l.code.matchAll(/\bKit\.(\w+)/g)) { if (!kitUse.has(m[1])) kitUse.set(m[1], []); kitUse.get(m[1]).push(l); }
+
+  // colours
+  for (const m of l.code.matchAll(/Color\.FromArgb\(/g)) {
+    if (l.cls === 'Tint') break;   // Tint works the light's colour out from Kit.SliderCol
+    const inner = argsOf(l.code, m.index + 'Color.FromArgb'.length);
+    if (inner == null) { fail(`${where(l)}: a colour the check could not read.`); continue; }
     const args = splitTop(inner);
-    if (args.length === 2) {
-      for (const a of options(args[0])) {
-        if (!isNum(a)) found.push({ bad: `a colour whose strength is worked out in code (${inner})` });
-        else if (!alphaTokens.has(+a) && ![...colourTokens.keys()].some((k) => k.startsWith(a + ':'))) found.push({ bad: `strength ${a} on ${args[1]}, which is not a kit strength` });
-        else found.push({ alpha: +a });
-      }
-      continue;
-    }
-    const opts = args.map(options);
-    if (args.length === 4 && opts[0].some((a) => !isNum(a)) && opts.slice(1).flat().every(isNum)) {
-      // a fade: the strength changes along a shadow, the colour itself must be a kit colour
-      const rgb = opts.slice(1).map((o) => +o[0]).join(':');
-      if ([...colourTokens.keys()].some((k) => k.endsWith(':' + rgb))) found.push({ fade: true, rgb }); else found.push({ bad: `a fade of a colour that is not in the kit (${inner})` });
-      continue;
-    }
-    if (opts.flat().some((a) => !isNum(a))) {
-      found.push({ bad: `a colour worked out in code (${inner}), which the check can't compare with the kit` });
-      continue;
-    }
-    const combos = opts.reduce((acc, o) => acc.flatMap((p) => o.map((v) => [...p, +v])), [[]]);
-    for (const c of combos) found.push({ key: c.length === 3 ? argbKey(255, ...c) : argbKey(...c) });
+    if (args.length === 1) continue;                       // Color.FromArgb(argb) from a variable
+    const colourArgs = args.length === 2 ? [args[0]] : args;
+    if (colourArgs.some(hasNumber)) fail(`${where(l)}: a colour typed in as numbers (${inner}). Use a Kit colour, or a Kit strength.`);
   }
-  for (const m of l.src.matchAll(/\b(Brushes|Pens|SystemColors|SystemBrushes|SystemPens|ColorTranslator)\.\w+|\bColor\.(?!FromArgb|White\b|Black\b|Transparent\b|Empty\b)([A-Z]\w*)/g))
-    if (!/^Color\.(R|G|B|A)$/.test(m[0])) found.push({ bad: `${m[0]}, a colour from outside the kit` });
-  for (const m of l.src.matchAll(/Color\.(White|Black|Transparent)\b/g)) found.push({ key: m[1] === 'Transparent' ? null : named[m[1]], clear: m[1] === 'Transparent' });
-  for (const f of found) {
-    if (md === 'skip') { note(skipped, l.cls, l); continue; }
-    if (f.bad) fail(`${where(l)}: ${f.bad}.`);
-    else if (f.clear) note(colourUse, 'color-clear', l);
-    else if (f.alpha != null) note(colourUse, `strength ${f.alpha}`, l);
-    else if (f.fade) note(colourUse, 'fade ' + f.rgb, l);
-    else if (!colourTokens.has(f.key) && alphaTokens.has(+f.key.split(':')[0]) && [...colourTokens.keys()].some((k) => k.endsWith(f.key.slice(f.key.indexOf(':'))))) note(colourUse, `strength ${f.key.split(':')[0]}`, l);
-    else if (!colourTokens.has(f.key)) fail(`${where(l)}: colour ${describe(f.key)} is not in the kit.`);
-    else note(colourUse, f.key, l);
-  }
+  for (const m of l.code.matchAll(/\b(Brushes|Pens|SystemColors|SystemBrushes|SystemPens|ColorTranslator)\.\w+|\bColor\.(?!FromArgb\b|Transparent\b|Empty\b|R\b|G\b|B\b|A\b)([A-Z]\w*)/g))
+    fail(`${where(l)}: ${m[0]} is a colour from outside the kit.`);
 
-  // sizes and fonts
   if (md !== 'all') continue;
-  for (const m of l.src.matchAll(/new Font\("([^"]+)",\s*(\d+(?:\.\d+)?)f?/g)) {
-    if (!fonts.has(m[1])) fail(`${where(l)}: font "${m[1]}" is not in the kit.`);
-    if (!textSizes.has(+m[2])) fail(`${where(l)}: text size ${m[2]} is not in the kit.`);
+  // sizes: a number times the screen's scale
+  for (const m of l.code.matchAll(/(?<![\w.])(\d+(?:\.\d+)?)f?\s*\*\s*(s|sc|scale)\b|\b(s|sc|scale)\s*\*\s*(\d+(?:\.\d+)?)f?(?![\w.])/g))
+    fail(`${where(l)}: size ${m[1] || m[4]} is typed in. Use a Kit size.`);
+  // fonts
+  for (const m of l.code.matchAll(/new Font\(/g)) {
+    const args = splitTop(argsOf(l.code, m.index + 'new Font'.length) || '');
+    if (!/^Kit\.Font\w+$/.test(args[0] || '')) fail(`${where(l)}: a font that isn't a Kit font.`);
+    if (!/\bKit\.Text\w+/.test(args[1] || '') || hasNumber((args[1] || '').replace(/\*\s*s\b/, ''))) fail(`${where(l)}: a text size that isn't a Kit text size.`);
   }
-  for (const m of l.src.matchAll(/(?<![\w.])(\d+(?:\.\d+)?)f?\s*\*\s*(s|sc|scale)\b/g)) {
-    const v = +m[1];
-    if (!sizeTokens.has(v)) fail(`${where(l)}: size ${v} is not in the kit.`);
-    else note(sizeUse, v, l);
-  }
-}
-
-// The light's colour table must be the kit's slider stops, in order.
-{
-  const tint = lines.filter((l) => l.cls === 'Tint').map((l) => l.src).join('\n');
-  const pos = (tint.match(/Pos = \{([^}]*)\}/) || [])[1];
-  const cols = [...(tint.match(/Col = \{([\s\S]*?)\};/) || ['', ''])[1].matchAll(/\{\s*(\d+),\s*(\d+),\s*(\d+)\s*\}/g)].map((m) => [+m[1], +m[2], +m[3]]);
-  const stops = kit.light['slider-stops'].stops;
-  const posNums = pos ? pos.split(',').map((s) => parseFloat(s.replace(/f/g, ''))) : [];
-  if (posNums.length !== stops.length || cols.length !== stops.length) fail(`Tint: the light's colour table has ${cols.length} colours but the kit's slider-stops has ${stops.length}.`);
-  else stops.forEach(([p, h], i) => {
-    const at = lines.find((l) => l.cls === 'Tint' && l.src.includes(`${cols[i][0]}, ${cols[i][1]}, ${cols[i][2]}`));
-    if (at) note(colourUse, fromHex(h), at);
-    if (Math.abs(posNums[i] - p) > 1e-6 || fromHex(h) !== argbKey(255, ...cols[i])) fail(`Tint: stop ${i + 1} is ${posNums[i]} ${describe(argbKey(255, ...cols[i]))} in the code but ${p} ${h} in the kit.`);
-  });
 }
 
 // ---------------------------------------------------------------- parts: every part found, every drawing method in a part
@@ -199,7 +187,7 @@ for (const part of kit.parts) for (const anchor of part.code) {
   if (!methodLine.has(anchor)) fail(`Part "${part.name}": ${anchor} is not in the code, so this part was never measured.`);
 }
 const drawing = new Set();
-for (const l of lines) if (l.method && ['all', 'colours'].includes(mode(l.cls)) && /\bg\.(Fill|Draw)\w*\(/.test(l.src)) drawing.add(`${l.cls}.${l.method}`);
+for (const l of lines) if (l.method && ['all', 'colours'].includes(mode(l.cls)) && /\bg\.(Fill|Draw)\w*\(/.test(l.code)) drawing.add(`${l.cls}.${l.method}`);
 for (const m of drawing) if (!owned.has(m)) fail(`${where(methodLine.get(m))} draws something that belongs to no kit part. Add it to a part in tokens.json, or make it one.`);
 
 // ---------------------------------------------------------------- generated files
@@ -216,23 +204,29 @@ css.push(`  --font: "${kit.font.regular}", system-ui, sans-serif;`, '}', '@media
 for (const [n, c] of Object.entries(kit.colours)) if (c.light) css.push(`    --${n}: ${rgba(c.light)};`);
 css.push('  }', '}', '');
 
+const at = (names) => {
+  const ls = names.flatMap((n) => kitUse.get(n) || []);
+  return ls.length ? [...new Set(ls.map((l) => `${l.cls}${l.method ? '.' + l.method : ''} ${l.n}`))].join(', ') : '**not used**';
+};
 const idx = [];
-idx.push('# RingLight kit index', '', 'GENERATED by `node design/kit.mjs --write` from design/tokens.json and the code. Do not edit by hand.', '', '## Parts and where they are drawn', '', '| Part | Job | States | Code |', '| --- | --- | --- | --- |');
-for (const p of kit.parts) idx.push(`| ${p.name} | ${p.job} | ${p.states} | ${p.code.map((a) => methodLine.has(a) ? `${a} (${methodLine.get(a).file} line ${methodLine.get(a).n})` : `${a} (MISSING)`).join(', ')} |`);
-idx.push('', '## Colours and where they are used', '', '| Colour | Job | Used at |', '| --- | --- | --- |');
-const linesOf = (arr) => arr ? [...new Set(arr.map((l) => `${l.file.replace('.cs', '')} ${l.n}`))].join(', ') : '**not used yet**';
+idx.push('# RingLight kit index', '', 'GENERATED by `node design/kit.mjs --write` from design/tokens.json and the code. Do not edit by hand.', '',
+  'Every kit value is read in the code by its Kit name; this lists each place that reads it (class.method line).', '',
+  '## Parts and where they are drawn', '', '| Part | Job | States | Code |', '| --- | --- | --- | --- |');
+for (const p of kit.parts) idx.push(`| ${p.name} | ${p.job} | ${p.states} | ${p.code.map((a) => methodLine.has(a) ? `${a} (line ${methodLine.get(a).n})` : `${a} (MISSING)`).join(', ')} |`);
+idx.push('', '## Colours', '', '| Colour | Kit name | Job | Used at |', '| --- | --- | --- | --- |');
+for (const [n, c] of Object.entries(kit.light)) if (c.hex) idx.push(`| ${n} | Kit.${pascal(n)} | ${c.job} | ${at([pascal(n)])} |`);
+idx.push(`| slider-stops | Kit.SliderPos, Kit.SliderCol | ${kit.light['slider-stops'].job} | ${at(['SliderPos', 'SliderCol'])} |`);
 for (const [n, c] of Object.entries(kit.colours)) {
-  const uses = ['dark', 'light', 'both'].filter((t) => c[t]).flatMap((t) => [...(colourUse.get(fromHex(c[t][0], c[t][1])) || []), ...(colourUse.get('fade ' + fromHex(c[t][0]).slice(4)) || [])]);
-  idx.push(`| ${n} | ${c.job} | ${linesOf(n === 'color-clear' ? colourUse.get('color-clear') : uses.length ? uses : null)} |`);
+  const names = c.both ? [colourName(n)] : [colourName(n) + 'Dark', colourName(n) + 'Light'];
+  idx.push(`| ${n} | ${names.map((x) => 'Kit.' + x).join(', ')} | ${c.job} | ${at(names)} |`);
 }
-for (const [n, c] of Object.entries(kit.light)) if (c.hex) idx.push(`| ${n} | ${c.job} | ${linesOf(colourUse.get(fromHex(c.hex)))} |`);
-for (const [n, a] of Object.entries(kit.alphas)) idx.push(`| ${n} (strength ${a.value}) | ${a.job} | ${linesOf(colourUse.get(`strength ${a.value}`))} |`);
-idx.push('', '## Sizes and where they are used', '', 'One number can serve several sizes; each line lists every place that number appears.', '', '| Size | Value | Used at |', '| --- | --- | --- |');
+for (const [n, a] of Object.entries(kit.alphas)) idx.push(`| ${n} (strength ${a.value}) | Kit.Alpha${pascal(n)} | ${a.job} | ${at(['Alpha' + pascal(n)])} |`);
+idx.push('', '## Sizes, spacing and text', '', '| Size | Kit name | Value | Used at |', '| --- | --- | --- | --- |');
 for (const [n, v] of [...Object.entries(kit.space), ...Object.entries(kit.text).map(([k, t]) => [k, t.px]), ...Object.entries(kit.sizes).map(([k, s]) => [k, s.px])])
-  idx.push(`| ${n} | ${v} | ${linesOf(sizeUse.get(v))} |`);
+  idx.push(`| ${n} | Kit.${pascal(n)} | ${v} | ${at([pascal(n)])} |`);
 idx.push('', '## Text contrast against the card', '', contrastReport.map((r) => '- ' + r).join('\n'));
-idx.push('', '## Not measured, on purpose', '', '| Class | Why | Colours seen |', '| --- | --- | --- |');
-for (const [cls, why] of Object.entries(measure['not-ui'])) idx.push(`| ${cls} | ${why} | ${skipped.has(cls) ? skipped.get(cls).length : 0} |`);
+idx.push('', '## Not measured, on purpose', '', '| Class | Why |', '| --- | --- |');
+for (const [cls, why] of Object.entries(measure['not-ui'])) idx.push(`| ${cls} | ${why} |`);
 idx.push('');
 
 for (const [file, text] of [['tokens.css', css.join('\n')], ['KIT-INDEX.md', idx.join('\n')]]) {
@@ -242,9 +236,10 @@ for (const [file, text] of [['tokens.css', css.join('\n')], ['KIT-INDEX.md', idx
 }
 
 // ---------------------------------------------------------------- report
-const measured = lines.filter((l) => ['all', 'colours'].includes(mode(l.cls))).length;
-console.log(`Measured ${measured} lines in ${[...classes].filter((c) => ['all', 'colours'].includes(mode(c))).length} classes; ${kit.parts.length} kit parts; skipped on purpose: ${Object.keys(measure['not-ui']).length} classes that draw no app UI.`);
+const unused = [...Object.keys(kit.sizes).map(pascal), ...Object.keys(kit.space).map(pascal)].filter((n) => !kitUse.has(n));
+console.log(`Measured ${measuredLines} lines in ${[...classes].filter((c) => ['all', 'colours'].includes(mode(c))).length} classes; ${kit.parts.length} kit parts; skipped on purpose: ${Object.keys(measure['not-ui']).length} classes that draw no app UI.`);
 console.log('Text contrast: ' + contrastReport.join(', '));
+if (unused.length) console.log('Kit sizes the app does not use: ' + unused.join(', '));
 if (failures.length) {
   console.log(`\nFAILED: ${failures.length} problem(s)\n`);
   for (const f of failures) console.log(' - ' + f);

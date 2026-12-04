@@ -152,9 +152,9 @@ Run `node design/kit.mjs`. It runs by itself on every push to GitHub. It:
 - fails if a part in the kit can't be found in the code (it was never measured), or if any code that draws belongs to no part.
 - fails if tokens.css or KIT-INDEX.md are out of date. `node design/kit.mjs --write` remakes them.
 
-**It fails today, on purpose.** The app was drawn before the kit, and the check lists exactly what still has to change. On this branch, before the app is refitted, it lists 22 problems: the old line, off and blue colours, 11 px notes, the 38 and 58 px rows, the tray icon's old cream, and gaps of 3, 5.5, 7, 10, 25 and 31 px. The app refit (branch `app-matches-kit`) fixes them.
+**How the app reads the kit.** `node design/kit.mjs --write` writes a Kit class into RingLight.cs (between the `// <kit>` and `// </kit>` lines) from tokens.json. The drawing code uses those names, such as `Kit.Space4 * s` or `Kit.ActionDark`, and never a number. The check fails on any colour typed in as numbers, any size typed in as a number times the screen's scale, any font or text size that isn't a Kit one, and a Kit class that doesn't match tokens.json. Since version 0.2.0 the app passes.
 
-**Its limit today:** it compares numbers, so a number that happens to equal a kit value passes even when it is used for another job (a 30 px row passes because the power icon is 30). The next build replaces the bare numbers in the drawing code with named kit values. After that, the check is tightened to fail on any bare number at all.
+To change the look, change tokens.json, run `node design/kit.mjs --write`, and rebuild.
 
 ## Mock-ups
 

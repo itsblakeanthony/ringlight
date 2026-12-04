@@ -23,6 +23,7 @@ A freshly built `.exe` is unsigned. Windows may warn about a `RingLight.exe` tha
 | `app.manifest` | Tells Windows the program works in real pixels on every screen and needs no administrator rights |
 | `RingLight.ico` | The icon |
 | `build.cmd` | Builds `RingLight.exe` |
+| `CHANGELOG.md` | What changed in each version. This is version 0.2.0 |
 | `DESIGN.md` and `design/` | The design kit: every colour, size and part the app draws, and the check that keeps the app inside it |
 
 The source is C# 5 on purpose. That is the newest version the compiler built into Windows understands, and it is what lets the same file run as a script on the `cmd` branch.
