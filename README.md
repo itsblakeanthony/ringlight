@@ -14,6 +14,17 @@ A console window may flash for a moment as it starts. After that RingLight runs 
 
 The first time, Windows may ask whether to run a file that came from the internet. Choose **Run**, or **More info** and then **Run anyway**.
 
+## What is in this branch
+
+| File | What it is |
+|---|---|
+| `RingLight.cmd` | Double-click to start RingLight |
+| `RingLight.ps1` | The program. It holds the same code as `RingLight.cs` and compiles it each time it starts |
+| `RingLight.cs` and `Program.cs` | The program's source, the same as on the `exe` branch. `node design/kit.mjs --write` copies `RingLight.cs` into `RingLight.ps1`, and the kit check fails if the two ever differ |
+| `CHANGELOG.md` | What changed in each version. This is version 0.3.0 |
+| `ARCHITECTURE.md` | What RingLight is built from and how its parts fit together |
+| `DESIGN.md` and `design/` | The design kit: every colour, size and part the app draws, the check that keeps the app inside it, and the check's own tests |
+
 ## Use it
 
 | To do this | Do this |
@@ -22,6 +33,7 @@ The first time, Windows may ask whether to run a file that came from the interne
 | Turn the light on or off | Press Ctrl+Alt+L, or use the switch at the top of the controls |
 | Reach something under the ring | Point at it. The light fades away around the pointer, and clicks pass straight through |
 | Move the pill out of the way | Drag it along the top of the ring |
+| Use the controls from the keyboard | Tab or the arrow keys move between them, Space or Enter chooses, the left and right arrow keys move a slider, Esc closes them |
 | Quit | Open the controls and choose **Quit** |
 
 ## The controls
@@ -33,7 +45,7 @@ The first time, Windows may ask whether to run a file that came from the interne
   - **Manually**: you switch it on and off.
 - **Schedule** is there when **Automatically** is chosen. It limits when a camera switches the light on. The row shows the present choice; click it to open the list.
   - **Always**: whenever a camera is in use.
-  - **In low light**: only when the room is dim. This needs a PC with an ambient light sensor and is not offered otherwise. If the sensor stops answering, sunset times are used until it answers again.
+  - **In low light**: only when the room is dim. This needs a PC with an ambient light sensor; without one it is greyed out, with the reason beside it. If the sensor stops answering, sunset times are used until it answers again.
   - **Sunset to sunrise**: only when it is dark outside. It starts a little early and ends a little late, 30 minutes by default.
   - **Set hours**: only between two times you choose.
 - **More options**
@@ -42,9 +54,9 @@ The first time, Windows may ask whether to run a file that came from the interne
   - **Recede from pointer** is the fading around the pointer.
   - **Hide from screen sharing** keeps the ring out of screen shares, recordings and screenshots. It is on by default, so a screenshot will not show the ring unless you turn this off.
   - **Start with Windows**.
-  - **Screen**, when more than one screen is connected: click it to move the ring to the next screen.
+  - **Screen**, when more than one screen is connected: click it to see your screens, then pick the one for the ring.
 
-To change a time or amount shown between two small arrows, click an arrow or roll the mouse wheel over it.
+To change a time or amount shown between two small arrows, click an arrow or roll the mouse wheel over it. An arrow that can't go any further is greyed out.
 
 Switching by hand still works in automatic mode; the controls then say **On for now** or **Off for now**. It lasts until automatic mode next switches the light itself or a camera stops being used, whichever comes first. So a light switched on by hand with no call in progress stays on until your next call ends.
 
@@ -78,6 +90,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\RingLight.ps1 -Status
 | `-Status` | Prints what RingLight is doing and why: mode, schedule, sunset times, camera state |
 | `-Quit` | Asks the running copy to shut down cleanly |
 | `-Preview <folder>` | Saves sample pictures of the ring and the controls to a folder, without showing anything on screen |
+| `-Test <folder>` | Runs the automatic tests of the controls and writes the results to `tests.txt` in the folder |
 | `-SelfTest <folder>` | Shows the ring on a blank backdrop for a few seconds and records timings |
 
 ## Requirements

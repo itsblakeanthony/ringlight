@@ -1,0 +1,6 @@
+# RingLight lessons learned
+
+One line each time something breaks: what happened, why nothing caught it, and the rule and check added so it can't come back.
+
+- 2026-12-04: Adding the contrast-theme colours to tokens.css broke the mock-ups: the renderer read everything after the light-theme block as light colours, so the light card was drawn in Windows' contrast colours. Nothing caught it because no check read tokens.css the way the mock-ups do. Rule: the mock-ups read tokens.css through one shared reader (design/mockups/read-tokens.cjs). Check: kit.test.mjs reads every solid kit colour back through that reader and fails if any theme doesn't match tokens.json. Found before anything was committed.
+- 2026-12-04: RingLight.cs lost its Windows line endings (CRLF) in version 0.2.0, so its diff showed every line as changed and the real changes were hidden. Why: `node design/kit.mjs --write` read the file with its line endings turned to LF and wrote it back that way, and no check looked at line endings. Rule: files that .gitattributes keeps as committed (the C# and batch files) always use CRLF, and the kit check's writer keeps them. Check: the kit check fails on any bare LF in those files, and kit.test.mjs proves both that and that --write keeps CRLF.
