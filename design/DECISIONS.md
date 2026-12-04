@@ -30,3 +30,4 @@ One line for each design decision, newest last, and why.
 - 2026-12-04: The whole card grows with Windows' Text size setting, and shrinks back to fit the screen. Why: Microsoft and Apple both ask apps to follow the text size setting; growing everything together keeps the card's layout from cramping or cutting off.
 - 2026-12-04: Stepper arrows can be clicked across 28 × 28 (were 18 × 28); the arrows look the same, drawn in the middle of their area. Why: Blake chose option A; 28 is Apple's size for a Mac control and keeps the card's height.
 - 2026-12-04: ARCHITECTURE.md added. Why: Blake's Build management rules (A2.2) ask for one, and RingLight had none.
+- 2026-12-04: Version 0.3.1: the controls' title and switch say RingLight, not Edge Light. Why: Edge Light is Apple's name for its macOS feature; using it as RingLight's own label could suggest a link to Apple. Blake approved the rename after the website legal check.
