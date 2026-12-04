@@ -1,0 +1,51 @@
+<!doctype html><html><head><meta charset="utf-8"><script src="card.js"></script>
+<style>
+body{margin:0;background:#E9E9EC;font-family:Inter,system-ui,sans-serif;color:#1C1C1E}
+.page{padding:36px 40px;display:inline-block}
+h1{font-size:28px;margin:0 0 4px} .sub{color:#555;font-size:15px;margin-bottom:24px}
+.cols{display:flex;gap:40px;align-items:flex-start}
+.stage{display:flex;gap:56px;padding:28px 48px;border-radius:14px}
+.dark{background:#1B1D23}.light{background:#C9D0DB}
+.lab{font:600 13px Inter;color:#888;margin-bottom:10px;text-transform:uppercase;letter-spacing:.06em}
+ol{margin:0;padding:0;list-style:none;width:600px} li{display:flex;gap:12px;margin-bottom:13px;font-size:15px;line-height:1.4}
+.ok{background:#fff;border-radius:12px;padding:14px 18px;font-size:14px;line-height:1.5;margin-top:18px;width:524px}
+.side{display:flex;flex-direction:column;gap:18px;align-items:flex-start;color:#ccc;font-size:12px}
+.side .row{display:flex;gap:10px;align-items:center}
+</style></head><body><div class="page">
+<h1>RingLight today: audit of every visible part</h1>
+<div class="sub">Drawn from the values in RingLight.cs (exe branch; the cmd branch runs the same code). Schedule and More options shown open so every row type is visible. Red numbers match the list. Nothing has been changed.</div>
+<div class="cols"><div>
+<div class="stage dark" id="stage"><div><div class="lab" style="color:#9aa">Dark theme</div><div id="d"></div></div><div><div class="lab" style="color:#9aa">Light theme</div><div id="l"></div></div>
+<div class="side"><div class="lab" style="color:#9aa">On the ring</div>
+<div class="row" id="pills"></div><div>Sun pill: normal, hover</div>
+<div class="lab" style="color:#9aa;margin-top:14px">Icons</div>
+<div class="row" id="icons"></div><div style="width:170px;line-height:1.4">App icon, tray icon on a dark taskbar, tray icon on a light taskbar</div>
+<div class="lab" style="color:#9aa;margin-top:14px">Windows' own parts</div>
+<div style="width:170px;line-height:1.4">Right click tray menu (Controls..., Light on, Quit) and the notification pop ups are drawn by Windows, not RingLight.</div>
+</div></div></div>
+<div><ol id="list"></ol><div class="ok"><b>Already consistent:</b> 16 px side padding on every row, one font (Segoe UI), one blue, one green, one red, every switch the same size, and the card follows Windows' dark or light setting.</div></div>
+</div></div>
+<script>
+const F = [
+ ['8 row heights for 4 kinds of row: 20, 28, 30, 34, 36, 38, 40, 48, and 58 for the top row.', 'header'],
+ ['Brightness and Dim are the same kind of slider but drawn at two sizes (knob 22×15 vs 15×15, track 5 vs 4).', 'bright'],
+ ['Clickable values look different: Schedule\'s value and arrow are grey, Screen\'s are blue with a smaller arrow.', 'sched'],
+ ['"Can\'t use this" looks the same as a note: a disabled row (In low light without a sensor, Boost on an unsupported screen) uses the same grey as hint text.', 'w1'],
+ ['Notes use two text sizes: 12 ("when your camera is on") and 11 ("Also hidden from screenshots").', 'capture'],
+ ['Two greys both mean "off": the off power circle (#58585E) and an off switch or empty slider (#4A4A50).', 'startup'],
+ ['Card edge and dividers are two near identical line colours (17% and 13% white).', 'div'],
+ ['No pressed state anywhere: rows, arrows and Quit only have hover.', 'quit'],
+ ['Hover corners differ: 6 px on rows and Quit, 5 px on the stepper arrows.', 'step'],
+ ['Spacing is off any scale: 2, 4, 5, 6, 7, 8, 10, 11, 14, 18, 20, 22, 24 and 28 px are all used.', null],
+ ['Brand cream differs: tray icon #FFE4B0, app icon and website #FFF0D4. The tray icon is a single ring, the app icon a double ring.', null],
+ ['The template\'s primary, secondary and cancel buttons don\'t exist in RingLight. Its only button is Quit (red text). The sun pill is its one HUD piece.', null],
+];
+const marks = {}; F.forEach(([, id], i) => { if (id) marks[id] = i + 1 }); marks.dim = 2; marks.screen = 3; marks.boost = 4; marks.auto = 5;
+const opts = { sched:true, more:true, hot:{ step:'hover' } };
+document.getElementById('d').appendChild(withMarks(card(TODAY, { ...opts, theme:'dark', marks }), 'left'));
+document.getElementById('l').appendChild(card(TODAY, { ...opts, theme:'light' }));
+const pl = document.getElementById('pills'); pl.appendChild(pill(false)); pl.appendChild(pill(true));
+const ic = document.getElementById('icons');
+ic.innerHTML = `<img src="app-icon.png" width="48"><svg width="32" height="32" style="background:#202020;border-radius:4px"><rect x="4.5" y="7.5" width="23" height="17" rx="6" fill="none" stroke="#FFE4B0" stroke-width="5"/></svg><svg width="32" height="32" style="background:#F3F3F3;border-radius:4px"><rect x="4.5" y="7.5" width="23" height="17" rx="6" fill="none" stroke="#B06800" stroke-width="5"/></svg>`;
+document.getElementById('list').innerHTML = F.map(([t], i) => `<li>${badge(i+1).outerHTML}<div>${t}</div></li>`).join('');
+</script></body></html>

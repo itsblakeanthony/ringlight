@@ -1,0 +1,27 @@
+name: Kit check
+on: [push, pull_request]
+jobs:
+  kit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Everything RingLight draws must be in the design kit
+        run: node design/kit.mjs
+      - name: The kit check catches what it should
+        run: node design/kit.test.mjs
+  app-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Mono (stands in for Windows to build and test the controls)
+        run: sudo apt-get update && sudo apt-get install -y mono-mcs mono-devel libgdiplus xvfb
+      - name: Build
+        run: mcs -langversion:5 -target:winexe -r:System.Windows.Forms.dll -r:System.Drawing.dll -r:System.Management.dll -out:RingLight.exe RingLight.cs Program.cs
+      - name: Tests of the controls (keyboard, contrast themes, text size, click targets)
+        run: |
+          timeout 120 xvfb-run -a mono RingLight.exe -Test results; status=$?
+          cat results/tests.txt
+          exit $status
