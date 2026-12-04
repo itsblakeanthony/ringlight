@@ -28,7 +28,7 @@ When RingLight moves to Swift, the Swift version reads the same tokens.json and 
 6. **Every state is drawn.** Each part shows every state listed for it (normal, hover, pressed, disabled, on, off) in dark and light theme. Anything you can click shows a hover state and a pressed state.
 7. **Text stands out.** Every text colour stands out from the card by at least 4.5 to 1 in both themes (disabled text is exempt). The kit check measures it.
 8. **Can't use it? Say why.** A choice or setting that can't be used on this PC stays in its place, greyed out, with a short note saying why. Nothing disappears.
-9. **Choices.** A fixed choice of two is shown open (Turn Edge Light On). Three or more choices, or a list that can grow (Schedule, Screen), sit behind a disclosure row that names the current choice in blue. Only one of Schedule and More options is open at a time, so the card always fits on the screen; Screen opens inside More options.
+9. **Choices.** A fixed choice of two is shown open (Turn RingLight On). Three or more choices, or a list that can grow (Schedule, Screen), sit behind a disclosure row that names the current choice in blue. Only one of Schedule and More options is open at a time, so the card always fits on the screen; Screen opens inside More options.
 10. **Limits show.** A stepper arrow that can't go any further is greyed out.
 11. **Keyboard.** Tab and Shift+Tab, or the down and up arrow keys, move between the controls from top to bottom and wrap round. Space or Enter clicks the one with the focus. The left and right arrow keys move a slider (5 out of 100 a press) or a stepper. Esc closes the card. The focus outline shows only after a key press, never for the mouse.
 12. **Contrast themes.** When a Windows contrast theme is on, the card uses only the theme's own colours (the contrast list below). Hover and pressed become outlines. The ring, the colour slider and the sun pill keep their colours, because they are the light.
@@ -97,7 +97,7 @@ Segoe UI and Segoe UI Semibold, in three sizes:
 
 | Name | Size | Job |
 |---|---|---|
-| text-title | 15, semibold | The Edge Light title |
+| text-title | 15, semibold | The RingLight title |
 | text-body | 13, regular or semibold | Row names and values; section headings and Quit in semibold |
 | text-note | 12 | Notes under or beside a row, the subtitle, the shortcut line |
 
@@ -112,7 +112,7 @@ Segoe UI and Segoe UI Semibold, in three sizes:
 | row-option | 28 | Option rows and stepper rows |
 | row | 36 | Switch, disclosure, slider and heading rows, and the footer |
 | row-tall | 48 | A switch row with a note |
-| row-header | 56 | The Edge Light row |
+| row-header | 56 | The RingLight row |
 | indent-option / icon-column | 28 / 36 | Where option text and sliders start, leaving room for the tick or icon |
 | switch | 40 × 22 | Every switch |
 | slider | track 5, knob 22 × 15 | Every plain slider (Brightness and Dim) |
@@ -120,7 +120,7 @@ Segoe UI and Segoe UI Semibold, in three sizes:
 | colour slider | track 20, inner colour 15 | The colour slider |
 | stepper | arrows 28 × 28 click area (drawn in its middle), value at least 34 | Every stepper |
 | pill | 48 × 22 | The sun pill |
-| power-icon | 30 | The round icon in the Edge Light row |
+| power-icon | 30 | The round icon in the RingLight row |
 
 Icon sizes and line widths are in tokens.json.
 

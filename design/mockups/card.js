@@ -81,14 +81,14 @@ function card(T, o) {
   // header
   let h = R.header; root.appendChild(el('div', `position:absolute;left:${pad}px;top:${y+(h-30)/2}px;width:30px;height:30px;border-radius:50%;background:${o.on===false?C.iconOff:C.on}`));
   svgAt(root, pad, y+(h-30)/2, 30, 30, ICON.sun('#fff', 3.75, 1.8));
-  txt(root, 'Edge Light', f.title, C.text, pad+41, y+10-3, 20, 600); txt(root, o.on===false?'Off':'On', f.small, C.muted, pad+41, y+31-2, 16);
+  txt(root, 'RingLight', f.title, C.text, pad+41, y+10-3, 20, 600); txt(root, o.on===false?'Off':'On', f.small, C.muted, pad+41, y+31-2, 16);
   toggle(root, W-pad-40, y+(h-22)/2, o.on!==false, true, C); M('header', y, h); y += h;
   // brightness
   h = R.bright; svgAt(root, pad+13-10, y+h/2-10, 20, 20, ICON.sun(C.muted, 2.7, 1.3)); slider(root, pad+36, W-pad, y+h/2, 55, T.bright, C); M('bright', y, h); y += h;
   h = R.temp; svgAt(root, pad+13-10, y+h/2-10, 20, 20, ICON.warm(C.muted)); tempSlider(root, pad+36, W-pad, y+h/2, 30, C); M('temp', y, h); y += h + 6;
   const div = () => { root.appendChild(el('div', `position:absolute;left:16px;top:${y}px;width:${W-32}px;height:1px;background:${C.line}`)); M('div', y-3, 6); y += 7; };
   div();
-  h = R.heading; txt(root, 'Turn Edge Light On', f.semi, C.text, pad, y, h, 600); M('heading', y, h); y += h;
+  h = R.heading; txt(root, 'Turn RingLight On', f.semi, C.text, pad, y, h, 600); M('heading', y, h); y += h;
   const radio = (id, label, note, sel, en) => { const h = rowOption(root, T, C, y, id, label, note, sel, en, st(id)); M(id, y, h); y += h; };
   radio('auto', 'Automatically', 'when your camera is on', true, true); radio('manual', 'Manually', null, false, true); y += 6; div();
   if (o.sched !== false) {

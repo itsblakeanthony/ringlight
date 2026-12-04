@@ -50,7 +50,7 @@ The source is C# 5 on purpose. That is the newest version the compiler built int
 
 - The **first slider**, with the sun icon, is brightness. It makes the ring wider or narrower: a wider ring puts more light on your face.
 - The **second slider** is colour, from warm on the left to cool on the right.
-- **Turn Edge Light On**
+- **Turn RingLight On**
   - **Automatically**: it comes on while a camera is in use and goes off when the camera stops.
   - **Manually**: you switch it on and off.
 - **Schedule** is there when **Automatically** is chosen. It limits when a camera switches the light on. The row shows the present choice; click it to open the list.

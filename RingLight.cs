@@ -407,7 +407,7 @@ namespace RingLightApp
     static class Kit
     {
         public const string FontRegular = "Segoe UI", FontSemibold = "Segoe UI Semibold";
-        public const float TextTitle = 15f;   // The Edge Light title
+        public const float TextTitle = 15f;   // The RingLight title
         public const float TextBody = 13f;   // Row names, values, section headings (semibold), Quit (semibold)
         public const float TextNote = 12f;   // Notes under or beside a row, the subtitle, the shortcut line
         public const float Space1 = 2f, Space2 = 4f, Space3 = 8f, Space4 = 12f, Space5 = 16f, Space6 = 24f;
@@ -421,10 +421,10 @@ namespace RingLightApp
         public const float RowOption = 28f;   // Option rows and stepper rows
         public const float Row = 36f;   // Switch, disclosure, slider and heading rows, and the footer
         public const float RowTall = 48f;   // A switch row with a note
-        public const float RowHeader = 56f;   // The Edge Light row
+        public const float RowHeader = 56f;   // The RingLight row
         public const float IndentOption = 28f;   // Option text sits this far right of the row's edge, leaving room for the tick
         public const float IconColumn = 36f;   // Sliders start this far right of the row's edge, leaving room for their icon
-        public const float PowerIcon = 30f;   // The round power icon in the Edge Light row
+        public const float PowerIcon = 30f;   // The round power icon in the RingLight row
         public const float SwitchW = 40f;   // Switch width
         public const float SwitchH = 22f;   // Switch height
         public const float SliderTrack = 5f;   // Thickness of a plain slider's track
@@ -1477,7 +1477,7 @@ namespace RingLightApp
             stops.Clear();
             float pad = Kit.Space5 * s, w = cardW, y = Kit.Space2 * s;
 
-            // the Edge Light row: click anywhere on it to switch the light
+            // the RingLight row: click anywhere on it to switch the light
             float rowH = Kit.RowHeader * s, ic = Kit.PowerIcon * s, tx = pad + ic + Kit.Space4 * s;
             if (draw)
             {
@@ -1487,7 +1487,7 @@ namespace RingLightApp
                 if (ring) using (var pen = new Pen(cOff, 1f)) g.DrawEllipse(pen, pad, y + (rowH - ic) / 2f, ic, ic);
                 else using (var b = new SolidBrush(LightOn ? cOn : cOff)) g.FillEllipse(b, pad, y + (rowH - ic) / 2f, ic, ic);
                 Gfx.Sun(g, pad + ic / 2f, y + rowH / 2f, ic * 0.125f, ring ? cOff : cOnFill, Math.Max(1.2f, ic * 0.06f));
-                TxtTwo(g, "Edge Light", fTitle, cText, Subtitle, fNote, cSub, tx, y, rowH);
+                TxtTwo(g, "RingLight", fTitle, cText, Subtitle, fNote, cSub, tx, y, rowH);
                 DrawToggle(g, w - pad - Kit.SwitchW * s, y + (rowH - Kit.SwitchH * s) / 2f, LightOn, true);
             }
             AddHit("power", 0, y, w, rowH);
@@ -1515,7 +1515,7 @@ namespace RingLightApp
             y += rowH + Kit.Space2 * s;
             y = Divider(g, draw, y);
 
-            if (draw) TxtMid(g, "Turn Edge Light On", fSemi, cText, pad, y, rowH);
+            if (draw) TxtMid(g, "Turn RingLight On", fSemi, cText, pad, y, rowH);
             y += rowH;
             y = Radio(g, draw, "auto", "Automatically", AutoNote, Auto, true, y);
             y = Radio(g, draw, "manual", "Manually", null, !Auto, true, y);
@@ -2784,7 +2784,7 @@ namespace RingLightApp
     public class App : ApplicationContext
     {
         // The version: raised with every build, with a line in CHANGELOG.md and one in design/DECISIONS.md saying why.
-        public const string Version = "0.3.0";
+        public const string Version = "0.3.1";
 
         public static string LaunchCommand = "";
         const string RunKey = @"Software\Microsoft\Windows\CurrentVersion\Run";
