@@ -37,7 +37,7 @@
   --space-4: 12px;
   --space-5: 16px;
   --space-6: 24px;
-  --text-title: 15px;  /* The Edge Light title */
+  --text-title: 15px;  /* The RingLight title */
   --text-body: 13px;  /* Row names, values, section headings (semibold), Quit (semibold) */
   --text-note: 12px;  /* Notes under or beside a row, the subtitle, the shortcut line */
   --card-width: 312px;  /* Width of the controls card */
@@ -50,10 +50,10 @@
   --row-option: 28px;  /* Option rows and stepper rows */
   --row: 36px;  /* Switch, disclosure, slider and heading rows, and the footer */
   --row-tall: 48px;  /* A switch row with a note */
-  --row-header: 56px;  /* The Edge Light row */
+  --row-header: 56px;  /* The RingLight row */
   --indent-option: 28px;  /* Option text sits this far right of the row's edge, leaving room for the tick */
   --icon-column: 36px;  /* Sliders start this far right of the row's edge, leaving room for their icon */
-  --power-icon: 30px;  /* The round power icon in the Edge Light row */
+  --power-icon: 30px;  /* The round power icon in the RingLight row */
   --switch-w: 40px;  /* Switch width */
   --switch-h: 22px;  /* Switch height */
   --slider-track: 5px;  /* Thickness of a plain slider's track */

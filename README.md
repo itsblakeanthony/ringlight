@@ -21,7 +21,7 @@ The first time, Windows may ask whether to run a file that came from the interne
 | `RingLight.cmd` | Double-click to start RingLight |
 | `RingLight.ps1` | The program. It holds the same code as `RingLight.cs` and compiles it each time it starts |
 | `RingLight.cs` and `Program.cs` | The program's source, the same as on the `exe` branch. `node design/kit.mjs --write` copies `RingLight.cs` into `RingLight.ps1`, and the kit check fails if the two ever differ |
-| `CHANGELOG.md` | What changed in each version. This is version 0.3.0 |
+| `CHANGELOG.md` | What changed in each version. This is version 0.3.1 |
 | `ARCHITECTURE.md` | What RingLight is built from and how its parts fit together |
 | `DESIGN.md` and `design/` | The design kit: every colour, size and part the app draws, the check that keeps the app inside it, and the check's own tests |
 
@@ -40,7 +40,7 @@ The first time, Windows may ask whether to run a file that came from the interne
 
 - The **first slider**, with the sun icon, is brightness. It makes the ring wider or narrower: a wider ring puts more light on your face.
 - The **second slider** is colour, from warm on the left to cool on the right.
-- **Turn Edge Light On**
+- **Turn RingLight On**
   - **Automatically**: it comes on while a camera is in use and goes off when the camera stops.
   - **Manually**: you switch it on and off.
 - **Schedule** is there when **Automatically** is chosen. It limits when a camera switches the light on. The row shows the present choice; click it to open the list.
