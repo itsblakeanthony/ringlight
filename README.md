@@ -28,7 +28,7 @@ A freshly built `.exe` is unsigned. Windows may warn about a `RingLight.exe` tha
 | `RingLight.ico` | The icon |
 | `build.cmd` | Builds `RingLight.exe` |
 | `RELEASING.md` | How a release of `RingLight.exe` is built and published |
-| `CHANGELOG.md` | What changed in each version. This is version 0.3.0 |
+| `CHANGELOG.md` | What changed in each version. This is version 0.3.1 |
 | `ARCHITECTURE.md` | What RingLight is built from and how its parts fit together |
 | `DESIGN.md` and `design/` | The design kit: every colour, size and part the app draws, the check that keeps the app inside it, and the check's own tests |
 
