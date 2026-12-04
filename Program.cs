@@ -9,6 +9,7 @@
 //   -Status               ask the running copy what it is doing and why, and open the answer
 //   -Capturable           let screenshots see the light, for this run only
 //   -Preview <folder>     render sample pictures to a folder; shows nothing on screen
+//   -Test <folder>        run the automatic tests of the controls; writes tests.txt there, exit code 1 if any fail
 //   -SelfTest <folder>    show the light on a blank backdrop for a few seconds and record timings
 //   -Screen <n>           which screen -SelfTest uses (0 is the main screen)
 using System;
@@ -28,7 +29,7 @@ namespace RingLightApp
 {
     static class Program
     {
-        const string Options = "-Quit, -Status, -Capturable, -Preview <folder>, -SelfTest <folder>, -Screen <n>";
+        const string Options = "-Quit, -Status, -Capturable, -Preview <folder>, -Test <folder>, -SelfTest <folder>, -Screen <n>";
 
         [STAThread]
         static int Main(string[] args)
@@ -47,7 +48,7 @@ namespace RingLightApp
         static int Run(string[] args)
         {
             bool capturable = false, quit = false, status = false;
-            string preview = null, selfTest = null;
+            string preview = null, selfTest = null, test = null;
             int screen = 0;
             for (int i = 0; i < args.Length; i++)
             {
@@ -56,6 +57,7 @@ namespace RingLightApp
                 else if (a == "quit") quit = true;
                 else if (a == "status") status = true;
                 else if (a == "preview" && i + 1 < args.Length) preview = args[++i];
+                else if (a == "test" && i + 1 < args.Length) test = args[++i];
                 else if (a == "selftest" && i + 1 < args.Length) selfTest = args[++i];
                 else if (a == "screen" && i + 1 < args.Length) int.TryParse(args[++i], out screen);
                 else
@@ -69,6 +71,7 @@ namespace RingLightApp
             if (quit) return App.SignalQuit() ? 0 : 1;
             if (status) return ShowStatus();
             if (preview != null) { preview = Path.GetFullPath(preview); Preview.Run(preview); MessageBox.Show("Pictures saved to " + preview, "RingLight"); return 0; }
+            if (test != null) return Tests.Run(Path.GetFullPath(test));
             if (selfTest != null) { selfTest = Path.GetFullPath(selfTest); SelfTest.Run(selfTest, screen); MessageBox.Show("Self-test results saved to " + selfTest, "RingLight"); return 0; }
 
             // The quoted path is what "Start with Windows" writes to the registry.

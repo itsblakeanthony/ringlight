@@ -1,0 +1,110 @@
+<!doctype html><html><head><meta charset="utf-8"><script src="card.js"></script>
+<style>
+body{margin:0;background:#E9E9EC;font-family:Inter,system-ui,sans-serif;color:#1C1C1E}
+.page{padding:36px 40px;display:inline-block}
+h1{font-size:28px;margin:0 0 4px} .sub{color:#555;font-size:15px;margin-bottom:22px;max-width:1500px}
+h2{font-size:19px;margin:0 0 6px;display:flex;gap:10px;align-items:center}
+.box{background:#fff;border-radius:14px;padding:22px 24px;margin-bottom:24px}
+.row{display:flex;gap:36px;align-items:flex-start;flex-wrap:nowrap}
+.col{display:flex;flex-direction:column;gap:10px;align-items:flex-start}
+.cap{font:600 14px Inter,system-ui;color:#333}
+.rec{background:#DDF5E3;color:#145A2A;font:700 11px Inter;padding:2px 7px;border-radius:4px;margin-left:6px}
+ul{margin:8px 0 0;padding-left:20px;font-size:14px;line-height:1.5;color:#333;max-width:420px}
+.why{font-size:13px;color:#666;margin:2px 0 14px;max-width:1500px}
+.keys{font-size:14px;line-height:1.7} .keys b{display:inline-block;min-width:110px;font:600 12px 'JetBrains Mono',monospace;background:#F0F0F3;border-radius:4px;padding:1px 6px;margin-right:8px;text-align:center}
+.zoom{zoom:2.5;background:#202024;border-radius:6px;position:relative}
+</style></head><body><div class="page" id="P">
+<h1>RingLight: keyboard, contrast themes, text size and click targets</h1>
+<div class="sub">Each one checked against Microsoft's guidance for Windows apps, then Apple's (your guide puts Apple first). All drawn from the kit. Blake approved these on 4 December 2026, with click targets option A; version 0.3.0 builds them.</div>
+</div>
+<script>
+const T = kitFrom(window.KITVARS); const P = document.getElementById('P');
+const B = (n) => badge(n, '#1C1C1E').outerHTML;
+const box = (html) => { const b = el('div', '', html); b.className = 'box'; P.appendChild(b); return b; };
+const col = (parent, cap) => { const c = el('div'); c.className = 'col'; c.appendChild(el('div', '', cap)).className = 'cap'; parent.appendChild(c); return c; };
+const rowsIn = (b) => { const r = el('div'); r.className = 'row'; b.appendChild(r); return r; };
+const at = (root, id) => root._marks.find(m => m[0] === id)[1];
+
+// focus outline: 2 px outer in the text colour, 1 px inner in the card colour, on the hover-fill shape
+function focus(root, C, y, h, x, w) { root.appendChild(el('div', `position:absolute;left:${x??4}px;top:${y-1}px;width:${w??304}px;height:${h+2}px;border-radius:8px;border:2px solid ${C.text};box-shadow:inset 0 0 0 1px ${C.surface};box-sizing:border-box`)); }
+
+// ---------- 1 keyboard ----------
+let b = box(`<h2>${B(1)} Keyboard</h2><div class="why">Today only Esc works. Microsoft: every control must be reachable with Tab and show a clear focus outline (Windows draws it 2 px thick, with a 1 px inner line). Apple: the same, with a visible focus ring.</div>`);
+let r = rowsIn(b);
+let c = col(r, 'Dark theme: Tab has reached Manually');
+let k = card(T, { theme:'dark', sched:false, more:false, marks:{ manual:1 } }); focus(k, T.dark, at(k,1)-14, 28); c.appendChild(k);
+c = col(r, 'Light theme: Tab has reached Brightness');
+k = card(T, { theme:'light', sched:false, more:false, marks:{ bright:1 } }); focus(k, T.light, at(k,1)-18, 36); c.appendChild(k);
+c = col(r, 'How it works');
+c.appendChild(el('div', '', `<div class="keys">
+<div><b>Tab / Shift+Tab</b>next or previous row, top to bottom</div>
+<div><b>Space or Enter</b>flip a switch, pick an option, open a list</div>
+<div><b>← →</b>move a slider or a stepper</div>
+<div><b>Esc</b>close the card (as today)</div>
+<div><b>Ctrl+Alt+L</b>turn the light on or off (as today)</div></div>
+<ul><li>The outline shows only once you press Tab, never for the mouse (Windows does the same).</li>
+<li>It sits on the same rounded shape as the hover fill, so it's one part, not a new look.</li>
+<li>New kit part <b>Focus outline</b>, new colour <b>color-focus</b> (white in dark, near black in light) and sizes 2 and 1.</li></ul>`));
+
+// ---------- 2 high contrast ----------
+const HC = {
+  aquatic: { win:'#202020', text:'#FFFFFF', gray:'#A6A6A6', hi:'#8EE3F0', hiText:'#263B50' },
+  desert:  { win:'#FFFAEF', text:'#3D3D3D', gray:'#676767', hi:'#903909', hiText:'#FFFAEF' }
+};
+function hcCard(p, o) {
+  const C = { surface:p.win, text:p.text, muted:p.text, disabled:p.gray, border:p.text, line:p.text, hover:'transparent', pressed:p.hi, action:p.hi, on:p.hi, off:`${p.win};box-shadow:inset 0 0 0 1px ${p.text}`, iconOff:p.gray, danger:p.text, knobPressed:p.hi };
+  const T2 = Object.assign({}, T, { hc: C }); const k = card(T2, Object.assign({ theme:'hc' }, o));
+  k.style.boxShadow = `0 0 0 1px ${p.text},0 3px 24px rgba(0,0,0,.35)`;
+  k.querySelectorAll('div').forEach(d => { if (d.style.width === '40px' && d.style.height === '22px') { const on = d.style.background.indexOf(p.win) < 0 && d.firstChild && d.firstChild.style.left === '20px'; d.firstChild.style.background = on ? p.hiText : p.text; } });
+  k.querySelectorAll('svg *').forEach(s => { for (const a of ['fill','stroke']) if ((s.getAttribute(a)||'').toLowerCase() === '#fff') s.setAttribute(a, p.hiText); });
+  return k;
+}
+b = box(`<h2>${B(2)} High contrast</h2><div class="why">Today RingLight ignores Windows' contrast themes. Microsoft: when one is on, an app draws its controls only in the theme's own colours (text, background, highlight, greyed out), never its own. Apple: the same idea with "Increase contrast".</div>`);
+r = rowsIn(b);
+c = col(r, 'Normal (dark), for comparison'); c.appendChild(card(T, { theme:'dark', sched:false, more:true }));
+c = col(r, 'Windows "Aquatic" contrast theme'); k = hcCard(HC.aquatic, { sched:false, more:true, hot:{ manual:'hover' } }); k.querySelectorAll('div').forEach(d => { if (d.style.background === 'transparent') d.style.boxShadow = `inset 0 0 0 2px ${HC.aquatic.hi}`; }); c.appendChild(k);
+c = col(r, 'Windows "Desert" contrast theme'); c.appendChild(hcCard(HC.desert, { sched:false, more:true }));
+c = col(r, 'What changes');
+c.appendChild(el('div', '', `<ul style="margin-top:0">
+<li>Card, text and lines use the theme's own colours. Notes become full text colour (Microsoft says greyed text is only for things you can't use).</li>
+<li>Switches, slider fills and the light-on icon use the theme's highlight colour. An off switch is an outline.</li>
+<li>Hover is an outline in the highlight colour, not a fill (see Manually, Aquatic).</li>
+<li>Quit loses its red and is plain text: contrast themes have no red.</li>
+<li>The ring and the colour slider keep their real colours: they are the light itself, not controls.</li>
+<li>Kit change: a second, short colour list "contrast", each one naming the Windows colour it takes. The kit check allows Windows colours only there.</li></ul>`));
+
+// ---------- 3 text size ----------
+b = box(`<h2>${B(3)} Text size</h2><div class="why">Today RingLight ignores Settings &gt; Accessibility &gt; Text size (100% to 225%). Microsoft: apps should grow their text with it. Apple: the same with Dynamic Type.</div>`);
+r = rowsIn(b);
+c = col(r, 'Text size 100% (today)'); c.appendChild(card(T, { theme:'dark', sched:true, more:false }));
+c = col(r, 'Text size 150%'); k = card(T, { theme:'dark', sched:true, more:false }); const z = el('div', 'zoom:1.5'); z.appendChild(k); c.appendChild(z);
+c = col(r, 'What changes');
+c.appendChild(el('div', '', `<ul style="margin-top:0">
+<li>The whole card grows with the setting: text, rows, switches, sliders and icons together, so nothing gets cramped or cut off.</li>
+<li>Every size still comes from the kit, times the text size, the same way the kit already handles Windows' display scale.</li>
+<li>If the card would be taller than the screen, it shrinks back just enough to fit, as it already does on small screens.</li>
+<li>The ring and the sun pill don't change: they aren't text.</li>
+<li>No new kit values.</li></ul>`));
+
+// ---------- 4 click targets ----------
+b = box(`<h2>${B(4)} Click targets</h2><div class="why">The stepper arrows are 18 × 28 px, the smallest thing to click in the app. Microsoft's old floor for a mouse is 16 × 16; its current target is 40 × 40 (for touch). Apple's default on a Mac is 28 × 28.</div>`);
+r = rowsIn(b);
+function step(cap, rowH, hitW, note) {
+  const cc = col(r, cap); const s = el('div', `position:relative;width:210px;height:${rowH}px;background:${T.dark.surface};border-radius:6px`);
+  const x = 20; txt(s, 'Start early by', 12, T.dark.muted, 10, 0, rowH); const sx = 104 - (hitW-18)/2;
+  stepper(s, 104, (rowH-28)/2, 28, '30 min', T.dark, T.f, 'hover');
+  if (hitW !== 18) { s.lastChild.previousSibling; }
+  const vw = Math.max(measure('30 min', 13), 34) + 4, rx = 104 + 18 + vw;
+  s.appendChild(el('div', `position:absolute;left:${rx}px;top:${(rowH-hitW)/2}px;width:${hitW}px;height:${Math.min(hitW,rowH)}px;border:1px dashed #FF6961;box-sizing:border-box;border-radius:6px`));
+  const z = el('div', 'zoom:2;border-radius:6px'); z.appendChild(s); cc.appendChild(z); cc.appendChild(el('div', 'font-size:13px;color:#555;max-width:400px', note));
+}
+// hide the 18-wide hover fill and draw the real click area as the hover in options A and B
+step('Today: 18 × 28 click area (dashed)', 28, 18, 'Hover fill shows the click area.');
+step('A. 28 × 28, same look <span class="rec">RECOMMENDED</span>', 28, 28, "Arrows look the same, but the area you can click (and the hover fill) is 28 wide. Matches Apple's Mac size; rows don't change.");
+step('B. 36 × 36, taller stepper rows', 36, 36, 'Stepper rows grow from 28 to 36. Closer to Microsoft\'s 40, but the Schedule list gets 16 px taller.');
+// fix hover fills to match the click area
+document.querySelectorAll('.box:last-child .col').forEach((cc, i) => {
+  const s = cc.querySelector('div[style*="zoom"] > div'); if (!s) return; const dash = s.lastChild, fill = [...s.children].find(d => d.style.background && d.style.background.indexOf('255') >= 0 && d.style.width === '18px');
+  if (fill && i > 0) { fill.style.left = dash.style.left; fill.style.width = dash.style.width; fill.style.top = dash.style.top; fill.style.height = dash.style.height; fill.style.borderRadius = '6px'; }
+});
+</script></body></html>
