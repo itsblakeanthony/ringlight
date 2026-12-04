@@ -2,7 +2,11 @@
 
 A ring of light around your screen that lights your face on video calls, for Windows 10 and 11. It is modelled on the Edge Light effect in macOS. Nothing is installed and no administrator rights are needed.
 
-This is the **exe version**: a single `RingLight.exe` that sits in the notification area, in the manner of small tools such as Caffeine. This branch holds the source and a one-click build script; no built `.exe` is included. A script version, which runs on many PCs that block unknown `.exe` files, is on the `cmd` branch.
+This is the **exe version**: a single `RingLight.exe` that sits in the notification area, in the manner of small tools such as Caffeine. This branch holds the source and a one-click build script; no built `.exe` is committed. Built copies are published under [Releases](https://github.com/itsblakeanthony/ringlight/releases): the newest is always at [releases/latest/download/RingLight.exe](https://github.com/itsblakeanthony/ringlight/releases/latest/download/RingLight.exe). A script version, which runs on many PCs that block unknown `.exe` files, is on the `cmd` branch.
+
+## Download it
+
+Download `RingLight.exe` from the newest [release](https://github.com/itsblakeanthony/ringlight/releases/latest). It is built by GitHub from this source, and each release lists the file's SHA256. How releases are made, and why they are few, is in `RELEASING.md`.
 
 ## Build it
 
@@ -23,6 +27,7 @@ A freshly built `.exe` is unsigned. Windows may warn about a `RingLight.exe` tha
 | `app.manifest` | Tells Windows the program works in real pixels on every screen and needs no administrator rights |
 | `RingLight.ico` | The icon |
 | `build.cmd` | Builds `RingLight.exe` |
+| `RELEASING.md` | How a release of `RingLight.exe` is built and published |
 | `CHANGELOG.md` | What changed in each version. This is version 0.3.0 |
 | `ARCHITECTURE.md` | What RingLight is built from and how its parts fit together |
 | `DESIGN.md` and `design/` | The design kit: every colour, size and part the app draws, the check that keeps the app inside it, and the check's own tests |

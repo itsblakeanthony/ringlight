@@ -1,0 +1,150 @@
+# Builds RingLight.exe on Windows and publishes it as a GitHub release.
+#
+# Pushing a tag such as v0.3.0 builds the exe once and attaches it to a new release. A pull request that changes
+# the build only builds it (twice, to prove the build gives the same bytes each time) and keeps the exe as a
+# download on the run, without releasing anything. See RELEASING.md.
+#
+# Windows SmartScreen builds trust in a download by its exact bytes, so a released file is never rebuilt or
+# replaced: a tag that already has a release stops here.
+name: Release
+on:
+  push:
+    tags: ['v*']
+  pull_request:
+    paths:
+      - '.github/workflows/release.yml'
+      - 'RingLight.cs'
+      - 'Program.cs'
+      - 'app.manifest'
+      - 'RingLight.ico'
+
+# Never two releases of one tag at the same time.
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-2022
+    defaults:
+      run:
+        shell: pwsh
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Read the version, and check the tag matches it
+        id: version
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $m = Select-String -Path RingLight.cs -Pattern 'public const string Version = "([^"]+)"'
+          if (-not $m) { throw 'App.Version was not found in RingLight.cs.' }
+          $version = $m.Matches[0].Groups[1].Value
+          "version=$version" >> $env:GITHUB_OUTPUT
+          "RingLight.cs says version $version"
+          if ($env:GITHUB_REF_TYPE -eq 'tag') {
+            if ($env:GITHUB_REF_NAME -ne "v$version") {
+              throw "The tag is $env:GITHUB_REF_NAME but RingLight.cs says $version. Tag v$version instead, or raise the version first."
+            }
+            gh release view $env:GITHUB_REF_NAME --repo $env:GITHUB_REPOSITORY 2>$null | Out-Null
+            if ($LASTEXITCODE -eq 0) {
+              throw "$env:GITHUB_REF_NAME is already released. A released exe is never rebuilt: raise the version for a new one."
+            }
+            $global:LASTEXITCODE = 0
+          }
+
+      - name: Build RingLight.exe twice and check both builds are identical
+        run: |
+          # Visual Studio's C# compiler (Roslyn) rather than the one in Windows, because only Roslyn can make a
+          # deterministic build: the same source always gives the same bytes. -langversion:5 keeps the code to
+          # C# 5, so build.cmd and the cmd branch can still compile it with Windows' own compiler.
+          $vswhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
+          $csc = & $vswhere -latest -products * -requires Microsoft.Component.MSBuild -find 'MSBuild\**\Bin\Roslyn\csc.exe' | Select-Object -First 1
+          if (-not $csc) { throw 'The Roslyn C# compiler was not found.' }
+          # Compile against the .NET Framework 4.8 reference assemblies, not whatever runtime this machine has.
+          $ref = "${env:ProgramFiles(x86)}\Reference Assemblies\Microsoft\Framework\.NETFramework\v4.8"
+          if (-not (Test-Path "$ref\mscorlib.dll")) { throw "The .NET Framework 4.8 reference assemblies are not at $ref." }
+          $refs = 'mscorlib', 'System', 'System.Core', 'System.Drawing', 'System.Windows.Forms', 'System.Management' |
+            ForEach-Object { "/reference:$ref\$_.dll" }
+
+          function Build($out) {
+            & $csc /nologo /noconfig /nostdlib+ /deterministic+ /debug- /langversion:5 /target:winexe /optimize+ `
+              /platform:anycpu "/pathmap:$PWD=." "/out:$out" /win32manifest:app.manifest /win32icon:RingLight.ico `
+              @refs RingLight.cs Program.cs
+            if ($LASTEXITCODE -ne 0) { throw 'The build did not succeed.' }
+          }
+
+          New-Item -ItemType Directory -Force out, check | Out-Null
+          Build 'out\RingLight.exe'
+          Build 'check\RingLight.exe'
+          $a = (Get-FileHash out\RingLight.exe -Algorithm SHA256).Hash.ToLower()
+          $b = (Get-FileHash check\RingLight.exe -Algorithm SHA256).Hash.ToLower()
+          if ($a -ne $b) { throw "Two builds of the same source differ ($a, $b)." }
+
+          # ---- Code signing goes here, when there is a certificate. ----
+          # Sign out\RingLight.exe before its hash is taken below, for example with Azure Trusted Signing
+          # (azure/trusted-signing-action) or SignPath. Signing changes the file's bytes, so sign once, here,
+          # and never sign or replace a file that has already been released.
+
+          $hash = (Get-FileHash out\RingLight.exe -Algorithm SHA256).Hash.ToLower()
+          "$hash  RingLight.exe" | Set-Content -Encoding ascii -NoNewline out\SHA256SUMS.txt
+          $cscVersion = (Get-Item $csc).VersionInfo.ProductVersion
+          "Compiler: Roslyn csc $cscVersion" | Set-Content -Encoding utf8 out\compiler.txt
+          "RingLight.exe  SHA256 $hash"
+          "Built with Roslyn csc $cscVersion"
+          (Get-Item out\RingLight.exe).VersionInfo | Format-List FileVersion, ProductVersion, ProductName
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: RingLight-${{ steps.version.outputs.version }}
+          path: out/
+          if-no-files-found: error
+
+  release:
+    if: github.ref_type == 'tag'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write       # create the release
+      id-token: write       # sign the build attestation
+      attestations: write   # store it
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: RingLight-${{ needs.build.outputs.version }}
+          path: out
+
+      # A signed record that this exact file was built by this workflow from this commit.
+      # Anyone can check it with: gh attestation verify RingLight.exe --repo itsblakeanthony/ringlight
+      - uses: actions/attest-build-provenance@v2
+        with:
+          subject-path: out/RingLight.exe
+
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.build.outputs.version }}
+        run: |
+          set -euo pipefail
+          hash=$(cut -d' ' -f1 out/SHA256SUMS.txt)
+          changes=$(grep -F -- "- **${VERSION}**" CHANGELOG.md | sed -E 's/^- \*\*[^*]+\*\*( \([^)]*\))?: //' || true)
+          {
+            echo "${changes:-See CHANGELOG.md.}"
+            echo
+            echo "Download **RingLight.exe** below. It is the whole program: save it anywhere and double-click it."
+            echo
+            echo "SHA256: \`${hash}\`"
+            echo
+            echo "Built by GitHub Actions from commit ${GITHUB_SHA}. $(cat out/compiler.txt)."
+            echo "To check this file came from that build: \`gh attestation verify RingLight.exe --repo ${GITHUB_REPOSITORY}\`"
+          } > notes.md
+          # Fails rather than overwrites if the release already exists.
+          gh release create "$GITHUB_REF_NAME" out/RingLight.exe out/SHA256SUMS.txt \
+            --repo "$GITHUB_REPOSITORY" --verify-tag --title "RingLight $VERSION" --notes-file notes.md
