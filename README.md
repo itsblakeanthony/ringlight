@@ -23,6 +23,9 @@ A freshly built `.exe` is unsigned. Windows may warn about a `RingLight.exe` tha
 | `app.manifest` | Tells Windows the program works in real pixels on every screen and needs no administrator rights |
 | `RingLight.ico` | The icon |
 | `build.cmd` | Builds `RingLight.exe` |
+| `CHANGELOG.md` | What changed in each version. This is version 0.3.0 |
+| `ARCHITECTURE.md` | What RingLight is built from and how its parts fit together |
+| `DESIGN.md` and `design/` | The design kit: every colour, size and part the app draws, the check that keeps the app inside it, and the check's own tests |
 
 The source is C# 5 on purpose. That is the newest version the compiler built into Windows understands, and it is what lets the same file run as a script on the `cmd` branch.
 
@@ -35,6 +38,7 @@ The source is C# 5 on purpose. That is the newest version the compiler built int
 | Turn the light on or off | Press Ctrl+Alt+L, or use the switch at the top of the controls |
 | Reach something under the ring | Point at it. The light fades away around the pointer, and clicks pass straight through |
 | Move the pill out of the way | Drag it along the top of the ring |
+| Use the controls from the keyboard | Tab or the arrow keys move between them, Space or Enter chooses, the left and right arrow keys move a slider, Esc closes them |
 | Quit | Open the controls and choose **Quit** |
 
 ## The controls
