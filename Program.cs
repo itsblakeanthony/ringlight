@@ -22,8 +22,10 @@ using System.Windows.Forms;
 [assembly: AssemblyTitle("RingLight")]
 [assembly: AssemblyDescription("A ring of light around the screen for video calls")]
 [assembly: AssemblyProduct("RingLight")]
-[assembly: AssemblyVersion("1.0.0.0")]
-[assembly: AssemblyFileVersion("1.0.0.0")]
+// The version Windows shows in the file's Properties comes from App.Version, so it always matches the app.
+[assembly: AssemblyVersion(RingLightApp.App.Version + ".0")]
+[assembly: AssemblyFileVersion(RingLightApp.App.Version + ".0")]
+[assembly: AssemblyInformationalVersion(RingLightApp.App.Version)]
 
 namespace RingLightApp
 {

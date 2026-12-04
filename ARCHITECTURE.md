@@ -9,6 +9,7 @@ What RingLight is built from, how its parts fit together, and the decisions behi
 | Language | C# 5 | The newest version the compiler built into Windows understands, so nothing needs installing |
 | Framework | .NET Framework 4.8 (Windows Forms and GDI+) | Part of every Windows 10 and 11 PC |
 | Build | `build.cmd` runs Windows' own `csc.exe` | One double-click, no tools to install |
+| Releases | A `v*` tag runs `.github/workflows/release.yml`: Visual Studio's C# compiler on GitHub's Windows, held to C# 5, builds a deterministic `RingLight.exe` once and attaches it to a GitHub release (see `RELEASING.md`) | SmartScreen trusts a file by its exact bytes, so each version is built once and never replaced |
 | Two versions | `exe` branch: `RingLight.exe` built from `RingLight.cs` and `Program.cs`. `cmd` branch: `RingLight.ps1` holds the same `RingLight.cs` code and compiles it at start-up | Many work PCs block unknown `.exe` files but allow scripts |
 | Database | None. Settings are one text file, `%APPDATA%\RingLight\settings.ini`, written safely (a new file, then swapped in) | A handful of settings; nothing to install or migrate |
 | Network | None. RingLight makes no network calls | Privacy, and nothing to break |
