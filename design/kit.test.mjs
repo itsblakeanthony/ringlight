@@ -57,6 +57,13 @@ test('a contrast-theme colour the app never uses fails', (d) => edit(d, 'RingLig
 test('a contrast-theme colour Windows does not have fails', (d) => editJson(d, (k) => { k['windows-contrast'].colours.text.windows = 'Purple'; }), "takes Purple, which isn't one of the colours");
 test('text that does not stand out enough fails', (d) => editJson(d, (k) => { k.colours['color-muted'].dark = ['#555555', 255]; }), 'stands out from the card by only');
 test('a Kit class out of step with tokens.json fails', (d) => editJson(d, (k) => { k.sizes['card-width'].px = 320; }), "doesn't match design/tokens.json");
+test('a source file with LF line endings fails', (d) => { const p = path.join(d, 'Program.cs'); fs.writeFileSync(p, fs.readFileSync(p, 'utf8').replace(/\r\n/g, '\n')); }, 'Program.cs has');
+test('rewriting the Kit class keeps Windows line endings', (d) => {
+  editJson(d, (k) => { k.sizes['card-width'].px = 320; });
+  execFileSync('node', [path.join(d, 'design', 'kit.mjs'), '--write'], { encoding: 'utf8' });
+  editJson(d, (k) => { k.sizes['card-width'].px = 312; });
+  execFileSync('node', [path.join(d, 'design', 'kit.mjs'), '--write'], { encoding: 'utf8' });
+}, null);
 test('an out of date tokens.css fails', (d) => fs.appendFileSync(path.join(d, 'design', 'tokens.css'), '/* edited by hand */\n'), 'tokens.css is out of date');
 
 // The mock-ups read their colours from tokens.css: each theme must read back exactly as tokens.json has it.

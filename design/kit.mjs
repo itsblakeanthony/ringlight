@@ -78,10 +78,23 @@ const KIT_START = '    // <kit> ', KIT_END = '    // </kit>';
   else {
     const now = src.slice(a, b + KIT_END.length), want = kitClass();
     if (now !== want) {
-      if (write) fs.writeFileSync(p, src.slice(0, a) + want + src.slice(b + KIT_END.length));
+      // written back with Windows line endings (CRLF), like every source file in the repository
+      if (write) fs.writeFileSync(p, (src.slice(0, a) + want + src.slice(b + KIT_END.length)).replace(/\n/g, '\r\n'));
       else fail(`The Kit class in ${KIT_FILE} doesn't match design/tokens.json. Run: node design/kit.mjs --write`);
     }
   }
+}
+
+// ---------------------------------------------------------------- line endings
+// .gitattributes keeps the C# and batch files exactly as committed, with Windows line endings (CRLF). A line ending in
+// a bare LF means an edit changed the whole file's line endings, which hides the real change in a diff
+// (see design/LESSONS.md).
+const CRLF_FILES = ['RingLight.cs', 'Program.cs', 'build.cmd', 'RingLight.cmd'];
+for (const f of CRLF_FILES) {
+  const p = path.join(root, f);
+  if (!fs.existsSync(p)) continue;
+  const bare = (fs.readFileSync(p, 'utf8').match(/(?<!\r)\n/g) || []).length;
+  if (bare) fail(`${f} has ${bare} line(s) ending in LF alone; it must use Windows line endings (CRLF) throughout.`);
 }
 
 // ---------------------------------------------------------------- Windows contrast themes
