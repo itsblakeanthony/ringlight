@@ -14,6 +14,7 @@
 //   - fonts and text sizes must be Kit fonts and Kit text sizes;
 //   - every kit part must be found in the code, and every method that draws must belong to a kit part.
 // It also measures text contrast against the card, in both themes.
+// Windows contrast-theme colours come only from the Kit class, which reads them from "windows-contrast" in tokens.json.
 
 import fs from 'node:fs';
 import path from 'node:path';
@@ -53,6 +54,9 @@ function kitClass() {
     else out.push(`        public const uint ${colourName(n)}Dark = ${argb(c.dark)}, ${colourName(n)}Light = ${argb(c.light)};   // ${c.job}`);
   }
   for (const [n, a] of Object.entries(kit.alphas)) out.push(`        public const int Alpha${pascal(n)} = ${a.value};   // ${a.job}`);
+  out.push(`        // Windows contrast themes: ${kit['windows-contrast'].about.split('.')[0]}.`);
+  for (const [n, c] of Object.entries(kit['windows-contrast'].colours))
+    out.push(`        public static Color Contrast${pascal(n)} { get { return SystemColors.${c.windows}; } }   // ${c.job}`);
   const stops = kit.light['slider-stops'].stops;
   out.push(`        // ${kit.light['slider-stops'].job}`);
   out.push(`        public static readonly float[] SliderPos = { ${stops.map(([p]) => num(p)).join(', ')} };`);
@@ -74,10 +78,54 @@ const KIT_START = '    // <kit> ', KIT_END = '    // </kit>';
   else {
     const now = src.slice(a, b + KIT_END.length), want = kitClass();
     if (now !== want) {
-      if (write) fs.writeFileSync(p, src.slice(0, a) + want + src.slice(b + KIT_END.length));
+      // written back with Windows line endings (CRLF), like every source file in the repository
+      if (write) fs.writeFileSync(p, (src.slice(0, a) + want + src.slice(b + KIT_END.length)).replace(/\n/g, '\r\n'));
       else fail(`The Kit class in ${KIT_FILE} doesn't match design/tokens.json. Run: node design/kit.mjs --write`);
     }
   }
+}
+
+// ---------------------------------------------------------------- the script version (cmd branch)
+// RingLight.ps1 compiles the same code at start-up: RingLight.cs from its first "using" line on, between the
+// $code = @' and '@ lines. --write copies it in; the check fails if the two ever differ.
+{
+  const ps1 = path.join(root, 'RingLight.ps1');
+  if (fs.existsSync(ps1)) {
+    const script = fs.readFileSync(ps1, 'utf8'), cs = fs.readFileSync(path.join(root, KIT_FILE), 'utf8');
+    const body = cs.replace(/\r\n/g, '\n').replace(/^[\s\S]*?(?=^using )/m, '').replace(/\n+$/, '\n');
+    const eol = script.includes('\r\n') ? '\r\n' : '\n';
+    const s = script.replace(/\r\n/g, '\n');
+    const a = s.indexOf("$code = @'\n"), b = s.indexOf("\n'@\n", a);
+    if (a < 0 || b < 0) fail(`RingLight.ps1 has no "$code = @'" ... "'@" block holding the program's code.`);
+    else if (body.includes("\n'@")) fail(`RingLight.cs has a line starting with '@, which would end RingLight.ps1's code block early.`);
+    else {
+      const now = s.slice(a + "$code = @'\n".length, b + 1);
+      if (now !== body) {
+        if (write) fs.writeFileSync(ps1, (s.slice(0, a + "$code = @'\n".length) + body + s.slice(b + 1)).replace(/\n/g, eol));
+        else fail(`The code in RingLight.ps1 doesn't match RingLight.cs, so the script version would run different code. Run: node design/kit.mjs --write`);
+      }
+    }
+  }
+}
+
+// ---------------------------------------------------------------- line endings
+// .gitattributes keeps the C# and batch files exactly as committed, with Windows line endings (CRLF). A line ending in
+// a bare LF means an edit changed the whole file's line endings, which hides the real change in a diff
+// (see design/LESSONS.md).
+const CRLF_FILES = ['RingLight.cs', 'Program.cs', 'build.cmd', 'RingLight.cmd'];
+for (const f of CRLF_FILES) {
+  const p = path.join(root, f);
+  if (!fs.existsSync(p)) continue;
+  const bare = (fs.readFileSync(p, 'utf8').match(/(?<!\r)\n/g) || []).length;
+  if (bare) fail(`${f} has ${bare} line(s) ending in LF alone; it must use Windows line endings (CRLF) throughout.`);
+}
+
+// ---------------------------------------------------------------- Windows contrast themes
+// Each job takes one of the Windows colours a contrast theme sets, and must be the contrast-theme twin of a kit colour.
+const WINDOWS_COLOURS = { Window: 'Canvas', WindowText: 'CanvasText', Highlight: 'Highlight', HighlightText: 'HighlightText', GrayText: 'GrayText' };
+for (const [n, c] of Object.entries(kit['windows-contrast'].colours)) {
+  if (!(c.windows in WINDOWS_COLOURS)) fail(`windows-contrast "${n}" takes ${c.windows}, which isn't one of the colours a Windows contrast theme sets (${Object.keys(WINDOWS_COLOURS).join(', ')}).`);
+  if (!kit.colours['color-' + n]) fail(`windows-contrast "${n}" has no kit colour color-${n} to stand in for.`);
 }
 
 // ---------------------------------------------------------------- text contrast
@@ -202,6 +250,8 @@ for (const [n, v] of Object.entries(kit.text)) css.push(`  --${n}: ${v.px}px;  /
 for (const [n, v] of Object.entries(kit.sizes)) css.push(`  --${n}: ${v.px}px;  /* ${v.job} */`);
 css.push(`  --font: "${kit.font.regular}", system-ui, sans-serif;`, '}', '@media (prefers-color-scheme: light) {', '  :root {');
 for (const [n, c] of Object.entries(kit.colours)) if (c.light) css.push(`    --${n}: ${rgba(c.light)};`);
+css.push('  }', '}', '/* A Windows contrast theme: the same jobs in the theme\'s own colours. */', '@media (forced-colors: active) {', '  :root {');
+for (const [n, c] of Object.entries(kit['windows-contrast'].colours)) css.push(`    --color-${n}: ${WINDOWS_COLOURS[c.windows]};`);
 css.push('  }', '}', '');
 
 const at = (names) => {
@@ -220,6 +270,7 @@ for (const [n, c] of Object.entries(kit.colours)) {
   const names = c.both ? [colourName(n)] : [colourName(n) + 'Dark', colourName(n) + 'Light'];
   idx.push(`| ${n} | ${names.map((x) => 'Kit.' + x).join(', ')} | ${c.job} | ${at(names)} |`);
 }
+for (const [n, c] of Object.entries(kit['windows-contrast'].colours)) idx.push(`| ${n} in a contrast theme (Windows ${c.windows}) | Kit.Contrast${pascal(n)} | ${c.job} | ${at(['Contrast' + pascal(n)])} |`);
 for (const [n, a] of Object.entries(kit.alphas)) idx.push(`| ${n} (strength ${a.value}) | Kit.Alpha${pascal(n)} | ${a.job} | ${at(['Alpha' + pascal(n)])} |`);
 idx.push('', '## Sizes, spacing and text', '', '| Size | Kit name | Value | Used at |', '| --- | --- | --- | --- |');
 for (const [n, v] of [...Object.entries(kit.space), ...Object.entries(kit.text).map(([k, t]) => [k, t.px]), ...Object.entries(kit.sizes).map(([k, s]) => [k, s.px])])
@@ -240,6 +291,8 @@ const unused = [...Object.keys(kit.sizes).map(pascal), ...Object.keys(kit.space)
 console.log(`Measured ${measuredLines} lines in ${[...classes].filter((c) => ['all', 'colours'].includes(mode(c))).length} classes; ${kit.parts.length} kit parts; skipped on purpose: ${Object.keys(measure['not-ui']).length} classes that draw no app UI.`);
 console.log('Text contrast: ' + contrastReport.join(', '));
 if (unused.length) console.log('Kit sizes the app does not use: ' + unused.join(', '));
+for (const n of Object.keys(kit['windows-contrast'].colours).map((x) => 'Contrast' + pascal(x)))
+  if (!kitUse.has(n)) fail(`Kit.${n} is never used, so the card doesn't follow that part of a Windows contrast theme.`);
 if (failures.length) {
   console.log(`\nFAILED: ${failures.length} problem(s)\n`);
   for (const f of failures) console.log(' - ' + f);
