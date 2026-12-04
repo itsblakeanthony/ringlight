@@ -18,20 +18,33 @@ Code signing changes this: with a certificate, reputation follows the publisher 
 
 ## Cut a release
 
-1. Make sure the version in `RingLight.cs` (`App.Version`) is the one you want, with its line in `CHANGELOG.md`. The exe's file version in Windows comes from the same number.
-2. Merge everything to the `exe` branch.
-3. Tag that commit with the version and push only the tag. Don't use **Draft a new release** on GitHub's website: that makes the release itself, empty, and the workflow then refuses to publish into it.
+First make sure the version in `RingLight.cs` (`App.Version`) is the one you want, with its line in `CHANGELOG.md`, and that everything is merged into `exe`. The exe's file version in Windows comes from the same number.
 
-   ```
-   git checkout exe
-   git pull
-   git tag v0.3.0
-   git push origin v0.3.0
-   ```
+### From GitHub's website (works on a phone)
 
-4. Watch **Actions**, **Release**. When it finishes, the release appears under **Releases** with `RingLight.exe`, `SHA256SUMS.txt`, the changelog line, and the file's SHA256.
+1. Open https://github.com/itsblakeanthony/ringlight/actions/workflows/release.yml (or the repository, then **Actions**, then **Release** in the list of workflows).
+2. Tap **Run workflow**. On a phone it can be under the **⋯** menu; if it isn't shown at all, switch the browser to its desktop site.
+3. Leave **Use workflow from** on `exe`.
+4. In **Version to release**, type the version without a `v`, for example `0.3.0`.
+5. Tap the green **Run workflow**. A run appears in the list after a few seconds; it takes about two minutes.
+6. When it shows a green tick, open **Code**, then **Releases**. The new release has `RingLight.exe`, `SHA256SUMS.txt`, the changelog line, and the file's SHA256. The workflow made the tag `v0.3.0` itself.
 
-If the tag does not match `App.Version`, or that version is already released, the workflow stops without publishing anything.
+Don't use **Draft a new release** on the website: that makes the release first, empty, and the workflow then refuses to publish into it.
+
+### From the command line
+
+Push a tag named after the version, from the `exe` branch:
+
+```
+git checkout exe
+git pull
+git tag v0.3.0
+git push origin v0.3.0
+```
+
+### If it stops
+
+The workflow stops without publishing anything if the version you typed (or the tag) does not match `App.Version`, if it was run from a branch other than `exe`, or if that version is already released. The run's log says which.
 
 ## Check a downloaded file
 

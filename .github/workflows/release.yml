@@ -1,6 +1,9 @@
 # Builds RingLight.exe on Windows and publishes it as a GitHub release.
 #
-# Pushing a tag such as v0.3.0 builds the exe once and attaches it to a new release. A pull request that changes
+# Two ways to release, both of which build the exe once and attach it to a new release:
+#   - on GitHub's website: Actions, Release, Run workflow, on the exe branch, with the version (for example 0.3.0).
+#     The workflow makes the tag v0.3.0 itself.
+#   - pushing a tag such as v0.3.0. A pull request that changes
 # the build only builds it (twice, to prove the build gives the same bytes each time) and keeps the exe as a
 # download on the run, without releasing anything. See RELEASING.md.
 #
@@ -8,6 +11,11 @@
 # replaced: a tag that already has a release stops here.
 name: Release
 on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version to release, exactly as in RingLight.cs and CHANGELOG.md (for example 0.3.0)'
+        required: true
   push:
     tags: ['v*']
   pull_request:
@@ -34,29 +42,48 @@ jobs:
         shell: pwsh
     outputs:
       version: ${{ steps.version.outputs.version }}
+      tag: ${{ steps.version.outputs.tag }}
     steps:
       - uses: actions/checkout@v4
 
-      - name: Read the version, and check the tag matches it
+      - name: Read the version, and check it is the one asked for and not yet released
         id: version
         env:
           GH_TOKEN: ${{ github.token }}
+          ASKED: ${{ inputs.version }}
         run: |
           $m = Select-String -Path RingLight.cs -Pattern 'public const string Version = "([^"]+)"'
           if (-not $m) { throw 'App.Version was not found in RingLight.cs.' }
           $version = $m.Matches[0].Groups[1].Value
+          $tag = "v$version"
           "version=$version" >> $env:GITHUB_OUTPUT
+          "tag=$tag" >> $env:GITHUB_OUTPUT
           "RingLight.cs says version $version"
-          if ($env:GITHUB_REF_TYPE -eq 'tag') {
-            if ($env:GITHUB_REF_NAME -ne "v$version") {
-              throw "The tag is $env:GITHUB_REF_NAME but RingLight.cs says $version. Tag v$version instead, or raise the version first."
+          $releasing = $false
+          if ($env:GITHUB_EVENT_NAME -eq 'workflow_dispatch') {
+            $releasing = $true
+            if ($env:GITHUB_REF_NAME -ne 'exe') {
+              throw "Releases are made from the exe branch. Choose exe under 'Use workflow from' and run it again."
             }
-            gh release view $env:GITHUB_REF_NAME --repo $env:GITHUB_REPOSITORY 2>$null | Out-Null
-            if ($LASTEXITCODE -eq 0) {
-              throw "$env:GITHUB_REF_NAME is already released. A released exe is never rebuilt: raise the version for a new one."
+            $asked = $env:ASKED.Trim().TrimStart('v', 'V')
+            if ($asked -ne $version) {
+              throw "You asked for $asked but RingLight.cs on exe says $version. Type $version, or raise the version first."
             }
-            $global:LASTEXITCODE = 0
+            gh api "repos/$env:GITHUB_REPOSITORY/git/refs/tags/$tag" 2>$null | Out-Null
+            if ($LASTEXITCODE -eq 0) { throw "The tag $tag already exists. A released exe is never rebuilt: raise the version for a new one." }
+          } elseif ($env:GITHUB_REF_TYPE -eq 'tag') {
+            $releasing = $true
+            if ($env:GITHUB_REF_NAME -ne $tag) {
+              throw "The tag is $env:GITHUB_REF_NAME but RingLight.cs says $version. Tag $tag instead, or raise the version first."
+            }
           }
+          if ($releasing) {
+            gh release view $tag --repo $env:GITHUB_REPOSITORY 2>$null | Out-Null
+            if ($LASTEXITCODE -eq 0) {
+              throw "$tag is already released. A released exe is never rebuilt: raise the version for a new one."
+            }
+          }
+          $global:LASTEXITCODE = 0
 
       - name: Build RingLight.exe twice and check both builds are identical
         run: |
@@ -106,7 +133,7 @@ jobs:
           if-no-files-found: error
 
   release:
-    if: github.ref_type == 'tag'
+    if: github.event_name == 'workflow_dispatch' || github.ref_type == 'tag'
     needs: build
     runs-on: ubuntu-latest
     permissions:
@@ -131,6 +158,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           VERSION: ${{ needs.build.outputs.version }}
+          TAG: ${{ needs.build.outputs.tag }}
         run: |
           set -euo pipefail
           hash=$(cut -d' ' -f1 out/SHA256SUMS.txt)
@@ -145,6 +173,8 @@ jobs:
             echo "Built by GitHub Actions from commit ${GITHUB_SHA}. $(cat out/compiler.txt)."
             echo "To check this file came from that build: \`gh attestation verify RingLight.exe --repo ${GITHUB_REPOSITORY}\`"
           } > notes.md
-          # Fails rather than overwrites if the release already exists.
-          gh release create "$GITHUB_REF_NAME" out/RingLight.exe out/SHA256SUMS.txt \
-            --repo "$GITHUB_REPOSITORY" --verify-tag --title "RingLight $VERSION" --notes-file notes.md
+          # Fails rather than overwrites if the release already exists. Run from the website, this also makes the
+          # tag, on the exact commit that was built.
+          if [ "$GITHUB_EVENT_NAME" = workflow_dispatch ]; then where=(--target "$GITHUB_SHA"); else where=(--verify-tag); fi
+          gh release create "$TAG" out/RingLight.exe out/SHA256SUMS.txt \
+            --repo "$GITHUB_REPOSITORY" "${where[@]}" --title "RingLight $VERSION" --notes-file notes.md
