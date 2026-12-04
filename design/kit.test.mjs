@@ -64,6 +64,14 @@ test('rewriting the Kit class keeps Windows line endings', (d) => {
   editJson(d, (k) => { k.sizes['card-width'].px = 312; });
   execFileSync('node', [path.join(d, 'design', 'kit.mjs'), '--write'], { encoding: 'utf8' });
 }, null);
+const ps1 = (d, code) => fs.writeFileSync(path.join(d, 'RingLight.ps1'), "param()\r\n$code = @'\r\n" + code + "'@\r\nAdd-Type -TypeDefinition $code\r\n");
+test('a script version whose code differs from RingLight.cs fails', (d) => ps1(d, 'using System;\r\n'), "The code in RingLight.ps1 doesn't match RingLight.cs");
+test('--write copies RingLight.cs into the script version, keeping its line endings', (d) => {
+  ps1(d, 'using System;\r\n');
+  execFileSync('node', [path.join(d, 'design', 'kit.mjs'), '--write'], { encoding: 'utf8' });
+  const s = fs.readFileSync(path.join(d, 'RingLight.ps1'), 'utf8');
+  if (/(?<!\r)\n/.test(s) || !s.includes('class PanelWindow')) throw new Error('RingLight.ps1 was not rewritten correctly');
+}, null);
 test('an out of date tokens.css fails', (d) => fs.appendFileSync(path.join(d, 'design', 'tokens.css'), '/* edited by hand */\n'), 'tokens.css is out of date');
 
 // The mock-ups read their colours from tokens.css: each theme must read back exactly as tokens.json has it.

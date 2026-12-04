@@ -161,6 +161,8 @@ Run `node design/kit.mjs`. It runs by itself on every push to GitHub. It:
 - fails if the light's colour table doesn't match slider-stops exactly.
 - fails if a part in the kit can't be found in the code (it was never measured), or if any code that draws belongs to no part.
 - fails if a contrast-theme colour is never used, or isn't one a Windows contrast theme sets.
+- fails if the C# or batch files lose their Windows line endings.
+- on the `cmd` branch, fails if the code inside RingLight.ps1 differs from RingLight.cs; `--write` copies it in.
 - fails if tokens.css or KIT-INDEX.md are out of date. `node design/kit.mjs --write` remakes them.
 
 `node design/kit.test.mjs` tests the check itself: it breaks a copy of the app in each of these ways and makes sure the check fails for the right reason.

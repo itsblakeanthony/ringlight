@@ -85,6 +85,29 @@ const KIT_START = '    // <kit> ', KIT_END = '    // </kit>';
   }
 }
 
+// ---------------------------------------------------------------- the script version (cmd branch)
+// RingLight.ps1 compiles the same code at start-up: RingLight.cs from its first "using" line on, between the
+// $code = @' and '@ lines. --write copies it in; the check fails if the two ever differ.
+{
+  const ps1 = path.join(root, 'RingLight.ps1');
+  if (fs.existsSync(ps1)) {
+    const script = fs.readFileSync(ps1, 'utf8'), cs = fs.readFileSync(path.join(root, KIT_FILE), 'utf8');
+    const body = cs.replace(/\r\n/g, '\n').replace(/^[\s\S]*?(?=^using )/m, '').replace(/\n+$/, '\n');
+    const eol = script.includes('\r\n') ? '\r\n' : '\n';
+    const s = script.replace(/\r\n/g, '\n');
+    const a = s.indexOf("$code = @'\n"), b = s.indexOf("\n'@\n", a);
+    if (a < 0 || b < 0) fail(`RingLight.ps1 has no "$code = @'" ... "'@" block holding the program's code.`);
+    else if (body.includes("\n'@")) fail(`RingLight.cs has a line starting with '@, which would end RingLight.ps1's code block early.`);
+    else {
+      const now = s.slice(a + "$code = @'\n".length, b + 1);
+      if (now !== body) {
+        if (write) fs.writeFileSync(ps1, (s.slice(0, a + "$code = @'\n".length) + body + s.slice(b + 1)).replace(/\n/g, eol));
+        else fail(`The code in RingLight.ps1 doesn't match RingLight.cs, so the script version would run different code. Run: node design/kit.mjs --write`);
+      }
+    }
+  }
+}
+
 // ---------------------------------------------------------------- line endings
 // .gitattributes keeps the C# and batch files exactly as committed, with Windows line endings (CRLF). A line ending in
 // a bare LF means an edit changed the whole file's line endings, which hides the real change in a diff
