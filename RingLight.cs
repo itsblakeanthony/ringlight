@@ -125,6 +125,7 @@ namespace RingLightApp
             {
                 h = GetWindow(h, 3);   // the next window towards the front
                 if (h == IntPtr.Zero) return IntPtr.Zero;
+                if (!IsWindowVisible(h) && h != standIn) continue;   // a hidden window covers nothing
                 uint pid;
                 GetWindowThreadProcessId(h, out pid);
                 if (pid != me || h == standIn) return h;
@@ -2784,7 +2785,7 @@ namespace RingLightApp
     public class App : ApplicationContext
     {
         // The version: raised with every build, with a line in CHANGELOG.md and one in design/DECISIONS.md saying why.
-        public const string Version = "0.3.1";
+        public const string Version = "0.3.2";
 
         public static string LaunchCommand = "";
         const string RunKey = @"Software\Microsoft\Windows\CurrentVersion\Run";
@@ -3396,6 +3397,10 @@ namespace RingLightApp
             ApplyCapture();
             panel.Raise();
             if (front != IntPtr.Zero && ring.Visible) { Native.PlaceBehind(ring.Handle, front); Native.PlaceBehind(handle.Handle, front); }
+            // Putting the light back behind that window can leave it in front of the controls, even though the light
+            // owns them (Windows does not hold to that while a window is moved without its owned windows), so the
+            // controls are brought to the front once more, last of all.
+            panel.Raise();
             panelAwaySince = -1;
             panelShownAt = clock.ElapsedMilliseconds;
             timer.Interval = 15;
