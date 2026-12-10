@@ -8,27 +8,27 @@ Every kit value is read in the code by its Kit name; this lists each place that 
 
 | Part | Job | States | Code |
 | --- | --- | --- | --- |
-| Ring | Lights your face. A band of light round the screen edge | on, off, faded near the pointer | RingRenderer.Geometry (line 653) |
-| Sun pill | Opens the controls. The one HUD piece | normal, hover, pressed (held or dragged) | HandleWindow.DrawPill (line 1096) |
-| Card | The controls, as a pop up | dark, light, contrast theme, grown with Text size, shrunk to fit a small screen | PanelWindow.PaintAll (line 1645), PanelWindow.EnsureShadow (line 1619) |
-| Header row | Shows whether the light is on, and switches it | on (green icon), off (grey icon), hover, pressed | PanelWindow.Compose (line 1474) |
-| Switch | Turns one setting on or off | off, on, disabled off, disabled on | PanelWindow.DrawToggle (line 1303) |
-| Slider | Sets an amount (Brightness, Dim) | normal, pressed (held or dragged) | PanelWindow.DrawSlider (line 1338), PanelWindow.DrawKnob (line 1323) |
-| Colour slider | Sets the colour of the light | normal, pressed (held or dragged) | PanelWindow.DrawTemp (line 1350) |
-| Option row | Picks one of a few choices | chosen, not chosen, hover, pressed, disabled | PanelWindow.Radio (line 1375) |
-| Switch row | A named switch, with an optional note | plain, with note, hover, pressed, disabled | PanelWindow.Switch (line 1390) |
-| Disclosure row | Opens a section, or a list of choices with the current one named on the row (Schedule, More options, Screen) | closed, open, hover, pressed | PanelWindow.Compose (line 1474) |
-| Stepper | Changes a number or time a step at a time | normal, arrow hover, arrow pressed, arrow at its limit (disabled) | PanelWindow.Stepper (line 1425), PanelWindow.StepRow (line 1448) |
-| Note row | One line of information | one note, or a note on each side | PanelWindow.NoteRow (line 1458) |
-| Section heading | Names a group of options | one | PanelWindow.Compose (line 1474) |
-| Divider | Separates sections of the card | one | PanelWindow.Divider (line 1367) |
-| Hover and pressed fill | Shows what the pointer is over, or holding down | hover, pressed; outlines in a contrast theme | PanelWindow.HoverBg (line 1271), PanelWindow.HoverShape (line 1279) |
-| Focus outline | Shows which control the keyboard is on | one, in dark, light and contrast themes | PanelWindow.FocusRing (line 1290) |
-| Quit button | Closes RingLight. The only button | normal, hover, pressed | PanelWindow.Compose (line 1474) |
-| Icons | Sun, colour, tick and arrow drawings | one | Gfx.Sun (line 566), Gfx.WarmIcon (line 582), Gfx.Check (line 600), Gfx.Chevron (line 610), Gfx.RoundRect (line 552) |
-| Text | Draws a line of text in one of the kit's text sizes and colours | one | PanelWindow.Txt (line 1242), PanelWindow.TxtMid (line 1243) |
-| Tray icon | Shows RingLight is running; opens the controls | dark taskbar, light taskbar | App.MakeIcon (line 3518) |
-| Light colour | Turns the colour slider's value into the light's colour | one | Tint.Track (line 519), Tint.Blend (line 533), Tint.Edge (line 546), Tint.Core (line 547) |
+| Ring | Lights your face. A band of light round the screen edge | on, off, faded near the pointer | RingRenderer.Geometry (line 654) |
+| Sun pill | Opens the controls. The one HUD piece | normal, hover, pressed (held or dragged) | HandleWindow.DrawPill (line 1097) |
+| Card | The controls, as a pop up | dark, light, contrast theme, grown with Text size, shrunk to fit a small screen | PanelWindow.PaintAll (line 1646), PanelWindow.EnsureShadow (line 1620) |
+| Header row | Shows whether the light is on, and switches it | on (green icon), off (grey icon), hover, pressed | PanelWindow.Compose (line 1475) |
+| Switch | Turns one setting on or off | off, on, disabled off, disabled on | PanelWindow.DrawToggle (line 1304) |
+| Slider | Sets an amount (Brightness, Dim) | normal, pressed (held or dragged) | PanelWindow.DrawSlider (line 1339), PanelWindow.DrawKnob (line 1324) |
+| Colour slider | Sets the colour of the light | normal, pressed (held or dragged) | PanelWindow.DrawTemp (line 1351) |
+| Option row | Picks one of a few choices | chosen, not chosen, hover, pressed, disabled | PanelWindow.Radio (line 1376) |
+| Switch row | A named switch, with an optional note | plain, with note, hover, pressed, disabled | PanelWindow.Switch (line 1391) |
+| Disclosure row | Opens a section, or a list of choices with the current one named on the row (Schedule, More options, Screen) | closed, open, hover, pressed | PanelWindow.Compose (line 1475) |
+| Stepper | Changes a number or time a step at a time | normal, arrow hover, arrow pressed, arrow at its limit (disabled) | PanelWindow.Stepper (line 1426), PanelWindow.StepRow (line 1449) |
+| Note row | One line of information | one note, or a note on each side | PanelWindow.NoteRow (line 1459) |
+| Section heading | Names a group of options | one | PanelWindow.Compose (line 1475) |
+| Divider | Separates sections of the card | one | PanelWindow.Divider (line 1368) |
+| Hover and pressed fill | Shows what the pointer is over, or holding down | hover, pressed; outlines in a contrast theme | PanelWindow.HoverBg (line 1272), PanelWindow.HoverShape (line 1280) |
+| Focus outline | Shows which control the keyboard is on | one, in dark, light and contrast themes | PanelWindow.FocusRing (line 1291) |
+| Quit button | Closes RingLight. The only button | normal, hover, pressed | PanelWindow.Compose (line 1475) |
+| Icons | Sun, colour, tick and arrow drawings | one | Gfx.Sun (line 567), Gfx.WarmIcon (line 583), Gfx.Check (line 601), Gfx.Chevron (line 611), Gfx.RoundRect (line 553) |
+| Text | Draws a line of text in one of the kit's text sizes and colours | one | PanelWindow.Txt (line 1243), PanelWindow.TxtMid (line 1244) |
+| Tray icon | Shows RingLight is running; opens the controls | dark taskbar, light taskbar | App.MakeIcon (line 3523) |
+| Light colour | Turns the colour slider's value into the light's colour | one | Tint.Track (line 520), Tint.Blend (line 534), Tint.Edge (line 547), Tint.Core (line 548) |
 
 ## Colours
 
@@ -36,104 +36,104 @@ Every kit value is read in the code by its Kit name; this lists each place that 
 | --- | --- | --- | --- |
 | ringlight-warm | Kit.RinglightWarm | Warm end of the colour slider (website: RingLight's page colour) | **not used** |
 | ringlight-cool | Kit.RinglightCool | Cool end of the colour slider (website) | **not used** |
-| ringlight-glow | Kit.RinglightGlow | The icon's ring, and the tray icon on a dark taskbar (website) | App.MakeIcon 3527 |
-| ringlight-amber | Kit.RinglightAmber | The tray icon on a light taskbar only | App.MakeIcon 3527 |
-| slider-stops | Kit.SliderPos, Kit.SliderCol | The colour of the light from warm (0) to cool (1). The ring and the colour slider both use this. | Tint 516, Tint 517 |
-| color-surface | Kit.SurfaceDark, Kit.SurfaceLight | The controls card | PanelWindow.SetScale 1210 |
-| color-pill | Kit.Pill | The sun pill. Dark in both themes, because it sits on the light | HandleWindow.DrawPill 1100 |
-| color-pill-hover | Kit.PillHover | The sun pill while the pointer is over it | HandleWindow.DrawPill 1100 |
-| color-pill-pressed | Kit.PillPressed | The sun pill while it is held down or dragged | HandleWindow.DrawPill 1100 |
-| color-pill-icon | Kit.PillIcon | The sun on the pill | HandleWindow.DrawPill 1102 |
-| color-on-fill | Kit.OnFill | An icon on a coloured fill (the sun on the power icon) | PanelWindow.SetScale 1222 |
-| color-text | Kit.TextDark, Kit.TextLight | Names of things | PanelWindow.SetScale 1212 |
-| color-muted | Kit.MutedDark, Kit.MutedLight | Notes, and values you can't click | PanelWindow.SetScale 1213 |
-| color-disabled | Kit.DisabledDark, Kit.DisabledLight | Anything you can't use right now | PanelWindow.SetScale 1214 |
-| color-line | Kit.LineDark, Kit.LineLight | The card's edge and dividers | PanelWindow.SetScale 1211 |
-| color-hover | Kit.HoverDark, Kit.HoverLight | The pointer is over a row or button | PanelWindow.SetScale 1216 |
-| color-pressed | Kit.PressedDark, Kit.PressedLight | A row or button is held down | PanelWindow.SetScale 1217 |
-| color-focus | Kit.FocusDark, Kit.FocusLight | The keyboard focus outline | PanelWindow.SetScale 1221 |
-| color-action | Kit.ActionDark, Kit.ActionLight | A value you can change: slider fill, arrows, clickable values | PanelWindow.SetScale 1218 |
-| color-on | Kit.OnDark, Kit.OnLight | The light, or a switch, is on | PanelWindow.SetScale 1219 |
-| color-off | Kit.OffDark, Kit.OffLight | The light, or a switch, is off; the empty part of a slider | PanelWindow.SetScale 1215 |
-| color-danger | Kit.DangerDark, Kit.DangerLight | Quit only | PanelWindow.SetScale 1220 |
-| color-knob | Kit.Knob | Slider and switch knobs | PanelWindow.SetScale 1223, PanelWindow.DrawKnob 1331, PanelWindow.DrawTemp 1362 |
-| color-knob-pressed | Kit.KnobPressed | A slider knob while it is held down or dragged | PanelWindow.DrawKnob 1331, PanelWindow.DrawTemp 1362 |
-| color-knob-edge | Kit.KnobEdge | The thin edge round a plain slider knob | PanelWindow.DrawKnob 1333 |
-| color-knob-shadow | Kit.KnobShadow | The shadow under a plain slider knob | PanelWindow.DrawKnob 1327 |
-| color-colour-knob-edge | Kit.ColourKnobEdge | The thin edge round the colour slider knob | PanelWindow.DrawTemp 1364 |
-| color-colour-knob-shadow | Kit.ColourKnobShadow | The shadow under the colour slider knob | PanelWindow.DrawTemp 1361 |
-| color-card-shadow | Kit.CardShadow | The darkest point of the card's shadow | PanelWindow.EnsureShadow 1632 |
+| ringlight-glow | Kit.RinglightGlow | The icon's ring, and the tray icon on a dark taskbar (website) | App.MakeIcon 3532 |
+| ringlight-amber | Kit.RinglightAmber | The tray icon on a light taskbar only | App.MakeIcon 3532 |
+| slider-stops | Kit.SliderPos, Kit.SliderCol | The colour of the light from warm (0) to cool (1). The ring and the colour slider both use this. | Tint 517, Tint 518 |
+| color-surface | Kit.SurfaceDark, Kit.SurfaceLight | The controls card | PanelWindow.SetScale 1211 |
+| color-pill | Kit.Pill | The sun pill. Dark in both themes, because it sits on the light | HandleWindow.DrawPill 1101 |
+| color-pill-hover | Kit.PillHover | The sun pill while the pointer is over it | HandleWindow.DrawPill 1101 |
+| color-pill-pressed | Kit.PillPressed | The sun pill while it is held down or dragged | HandleWindow.DrawPill 1101 |
+| color-pill-icon | Kit.PillIcon | The sun on the pill | HandleWindow.DrawPill 1103 |
+| color-on-fill | Kit.OnFill | An icon on a coloured fill (the sun on the power icon) | PanelWindow.SetScale 1223 |
+| color-text | Kit.TextDark, Kit.TextLight | Names of things | PanelWindow.SetScale 1213 |
+| color-muted | Kit.MutedDark, Kit.MutedLight | Notes, and values you can't click | PanelWindow.SetScale 1214 |
+| color-disabled | Kit.DisabledDark, Kit.DisabledLight | Anything you can't use right now | PanelWindow.SetScale 1215 |
+| color-line | Kit.LineDark, Kit.LineLight | The card's edge and dividers | PanelWindow.SetScale 1212 |
+| color-hover | Kit.HoverDark, Kit.HoverLight | The pointer is over a row or button | PanelWindow.SetScale 1217 |
+| color-pressed | Kit.PressedDark, Kit.PressedLight | A row or button is held down | PanelWindow.SetScale 1218 |
+| color-focus | Kit.FocusDark, Kit.FocusLight | The keyboard focus outline | PanelWindow.SetScale 1222 |
+| color-action | Kit.ActionDark, Kit.ActionLight | A value you can change: slider fill, arrows, clickable values | PanelWindow.SetScale 1219 |
+| color-on | Kit.OnDark, Kit.OnLight | The light, or a switch, is on | PanelWindow.SetScale 1220 |
+| color-off | Kit.OffDark, Kit.OffLight | The light, or a switch, is off; the empty part of a slider | PanelWindow.SetScale 1216 |
+| color-danger | Kit.DangerDark, Kit.DangerLight | Quit only | PanelWindow.SetScale 1221 |
+| color-knob | Kit.Knob | Slider and switch knobs | PanelWindow.SetScale 1224, PanelWindow.DrawKnob 1332, PanelWindow.DrawTemp 1363 |
+| color-knob-pressed | Kit.KnobPressed | A slider knob while it is held down or dragged | PanelWindow.DrawKnob 1332, PanelWindow.DrawTemp 1363 |
+| color-knob-edge | Kit.KnobEdge | The thin edge round a plain slider knob | PanelWindow.DrawKnob 1334 |
+| color-knob-shadow | Kit.KnobShadow | The shadow under a plain slider knob | PanelWindow.DrawKnob 1328 |
+| color-colour-knob-edge | Kit.ColourKnobEdge | The thin edge round the colour slider knob | PanelWindow.DrawTemp 1365 |
+| color-colour-knob-shadow | Kit.ColourKnobShadow | The shadow under the colour slider knob | PanelWindow.DrawTemp 1362 |
+| color-card-shadow | Kit.CardShadow | The darkest point of the card's shadow | PanelWindow.EnsureShadow 1633 |
 | color-clear | Kit.Clear | Nothing: the see-through background of the ring, pill, card and tray icon | **not used** |
-| surface in a contrast theme (Windows Window) | Kit.ContrastSurface | The card | PanelWindow.SetScale 1203 |
-| text in a contrast theme (Windows WindowText) | Kit.ContrastText | Names of things | PanelWindow.SetScale 1203 |
-| muted in a contrast theme (Windows WindowText) | Kit.ContrastMuted | Notes. Microsoft keeps greyed text for things you can't use | PanelWindow.SetScale 1203 |
-| disabled in a contrast theme (Windows GrayText) | Kit.ContrastDisabled | Anything you can't use right now | PanelWindow.SetScale 1204 |
-| line in a contrast theme (Windows WindowText) | Kit.ContrastLine | The card's edge and dividers | PanelWindow.SetScale 1203 |
-| hover in a contrast theme (Windows Highlight) | Kit.ContrastHover | An outline round what the pointer is over | PanelWindow.SetScale 1204 |
-| pressed in a contrast theme (Windows WindowText) | Kit.ContrastPressed | An outline round what is held down | PanelWindow.SetScale 1204 |
-| focus in a contrast theme (Windows WindowText) | Kit.ContrastFocus | The keyboard focus outline | PanelWindow.SetScale 1205 |
-| action in a contrast theme (Windows Highlight) | Kit.ContrastAction | A value you can change: slider fill, arrows, clickable values | PanelWindow.SetScale 1205 |
-| on in a contrast theme (Windows Highlight) | Kit.ContrastOn | The light, or a switch, is on | PanelWindow.SetScale 1205 |
-| on-fill in a contrast theme (Windows HighlightText) | Kit.ContrastOnFill | On a highlight fill: the sun on the power icon, the knob of an on switch | PanelWindow.SetScale 1206 |
-| off in a contrast theme (Windows WindowText) | Kit.ContrastOff | The light, or a switch, is off (drawn as an outline); the empty part of a slider | PanelWindow.SetScale 1204 |
-| knob in a contrast theme (Windows Window) | Kit.ContrastKnob | A slider knob, edged in the text colour | PanelWindow.SetScale 1206 |
-| danger in a contrast theme (Windows WindowText) | Kit.ContrastDanger | Quit. Contrast themes have no red | PanelWindow.SetScale 1205 |
-| disabled-switch (strength 110) | Kit.AlphaDisabledSwitch | A switch that can't be used is drawn at this strength | PanelWindow.DrawToggle 1312 |
-| disabled-knob (strength 150) | Kit.AlphaDisabledKnob | The knob of a switch that can't be used | PanelWindow.DrawToggle 1312 |
+| surface in a contrast theme (Windows Window) | Kit.ContrastSurface | The card | PanelWindow.SetScale 1204 |
+| text in a contrast theme (Windows WindowText) | Kit.ContrastText | Names of things | PanelWindow.SetScale 1204 |
+| muted in a contrast theme (Windows WindowText) | Kit.ContrastMuted | Notes. Microsoft keeps greyed text for things you can't use | PanelWindow.SetScale 1204 |
+| disabled in a contrast theme (Windows GrayText) | Kit.ContrastDisabled | Anything you can't use right now | PanelWindow.SetScale 1205 |
+| line in a contrast theme (Windows WindowText) | Kit.ContrastLine | The card's edge and dividers | PanelWindow.SetScale 1204 |
+| hover in a contrast theme (Windows Highlight) | Kit.ContrastHover | An outline round what the pointer is over | PanelWindow.SetScale 1205 |
+| pressed in a contrast theme (Windows WindowText) | Kit.ContrastPressed | An outline round what is held down | PanelWindow.SetScale 1205 |
+| focus in a contrast theme (Windows WindowText) | Kit.ContrastFocus | The keyboard focus outline | PanelWindow.SetScale 1206 |
+| action in a contrast theme (Windows Highlight) | Kit.ContrastAction | A value you can change: slider fill, arrows, clickable values | PanelWindow.SetScale 1206 |
+| on in a contrast theme (Windows Highlight) | Kit.ContrastOn | The light, or a switch, is on | PanelWindow.SetScale 1206 |
+| on-fill in a contrast theme (Windows HighlightText) | Kit.ContrastOnFill | On a highlight fill: the sun on the power icon, the knob of an on switch | PanelWindow.SetScale 1207 |
+| off in a contrast theme (Windows WindowText) | Kit.ContrastOff | The light, or a switch, is off (drawn as an outline); the empty part of a slider | PanelWindow.SetScale 1205 |
+| knob in a contrast theme (Windows Window) | Kit.ContrastKnob | A slider knob, edged in the text colour | PanelWindow.SetScale 1207 |
+| danger in a contrast theme (Windows WindowText) | Kit.ContrastDanger | Quit. Contrast themes have no red | PanelWindow.SetScale 1206 |
+| disabled-switch (strength 110) | Kit.AlphaDisabledSwitch | A switch that can't be used is drawn at this strength | PanelWindow.DrawToggle 1313 |
+| disabled-knob (strength 150) | Kit.AlphaDisabledKnob | The knob of a switch that can't be used | PanelWindow.DrawToggle 1313 |
 
 ## Sizes, spacing and text
 
 | Size | Kit name | Value | Used at |
 | --- | --- | --- | --- |
-| space-1 | Kit.Space1 | 2 | HandleWindow.RectFor 1061, PanelWindow.RowStop 1262, PanelWindow.HoverBg 1275, PanelWindow.DrawToggle 1305, PanelWindow.Stepper 1428, PanelWindow.Compose 1555, PanelWindow.Compose 1558, PanelWindow.EnsureShadow 1639 |
-| space-2 | Kit.Space2 | 4 | HandleWindow.RectFor 1061, PanelWindow.Divider 1371, PanelWindow.Radio 1381, PanelWindow.Disclosure 1414, PanelWindow.Stepper 1427, PanelWindow.StepRow 1451, PanelWindow.Compose 1478, PanelWindow.Compose 1515, PanelWindow.Compose 1522, PanelWindow.Compose 1556, PanelWindow.Compose 1562, PanelWindow.Compose 1595, PanelWindow.Compose 1608, PanelWindow.EnsureShadow 1633 |
-| space-3 | Kit.Space3 | 8 | PanelWindow.RowStop 1261, PanelWindow.AddSlider 1266, PanelWindow.HoverBg 1274, PanelWindow.Radio 1383, PanelWindow.StepRow 1454, PanelWindow.NoteRow 1467, PanelWindow.Compose 1600, PanelWindow.Compose 1605, PanelWindow.Compose 1609, PanelWindow.Render 1721 |
-| space-4 | Kit.Space4 | 12 | PanelWindow.Compose 1481, PanelWindow.Compose 1497 |
-| space-5 | Kit.Space5 | 16 | PanelWindow.Divider 1369, PanelWindow.Radio 1377, PanelWindow.Switch 1392, PanelWindow.Disclosure 1408, PanelWindow.Disclosure 1414, PanelWindow.NoteRow 1460, PanelWindow.Compose 1478, PanelWindow.FitScale 1737 |
+| space-1 | Kit.Space1 | 2 | HandleWindow.RectFor 1062, PanelWindow.RowStop 1263, PanelWindow.HoverBg 1276, PanelWindow.DrawToggle 1306, PanelWindow.Stepper 1429, PanelWindow.Compose 1556, PanelWindow.Compose 1559, PanelWindow.EnsureShadow 1640 |
+| space-2 | Kit.Space2 | 4 | HandleWindow.RectFor 1062, PanelWindow.Divider 1372, PanelWindow.Radio 1382, PanelWindow.Disclosure 1415, PanelWindow.Stepper 1428, PanelWindow.StepRow 1452, PanelWindow.Compose 1479, PanelWindow.Compose 1516, PanelWindow.Compose 1523, PanelWindow.Compose 1557, PanelWindow.Compose 1563, PanelWindow.Compose 1596, PanelWindow.Compose 1609, PanelWindow.EnsureShadow 1634 |
+| space-3 | Kit.Space3 | 8 | PanelWindow.RowStop 1262, PanelWindow.AddSlider 1267, PanelWindow.HoverBg 1275, PanelWindow.Radio 1384, PanelWindow.StepRow 1455, PanelWindow.NoteRow 1468, PanelWindow.Compose 1601, PanelWindow.Compose 1606, PanelWindow.Compose 1610, PanelWindow.Render 1722 |
+| space-4 | Kit.Space4 | 12 | PanelWindow.Compose 1482, PanelWindow.Compose 1498 |
+| space-5 | Kit.Space5 | 16 | PanelWindow.Divider 1370, PanelWindow.Radio 1378, PanelWindow.Switch 1393, PanelWindow.Disclosure 1409, PanelWindow.Disclosure 1415, PanelWindow.NoteRow 1461, PanelWindow.Compose 1479, PanelWindow.FitScale 1738 |
 | space-6 | Kit.Space6 | 24 | **not used** |
-| text-title | Kit.TextTitle | 15 | PanelWindow.SetScale 1227 |
-| text-body | Kit.TextBody | 13 | PanelWindow.SetScale 1228, PanelWindow.SetScale 1229 |
-| text-note | Kit.TextNote | 12 | PanelWindow.SetScale 1230 |
-| card-width | Kit.CardWidth | 312 | PanelWindow.SetScale 1200 |
-| card-shadow-spread | Kit.CardShadowSpread | 24 | PanelWindow.SetScale 1199 |
-| radius-card | Kit.RadiusCard | 14 | PanelWindow.EnsureShadow 1631, PanelWindow.PaintAll 1647 |
-| radius-small | Kit.RadiusSmall | 6 | PanelWindow.HoverShape 1281, PanelWindow.FocusRing 1295 |
-| focus-outer | Kit.FocusOuter | 2 | PanelWindow.HoverShape 1283, PanelWindow.FocusRing 1295 |
-| focus-inner | Kit.FocusInner | 1 | PanelWindow.FocusRing 1295 |
-| row-note | Kit.RowNote | 20 | PanelWindow.NoteRow 1460 |
-| row-option | Kit.RowOption | 28 | PanelWindow.Radio 1377, PanelWindow.StepRow 1450, PanelWindow.Compose 1552 |
-| row | Kit.Row | 36 | PanelWindow.Switch 1392, PanelWindow.Disclosure 1408, PanelWindow.Compose 1498, PanelWindow.Compose 1571, PanelWindow.Compose 1599 |
-| row-tall | Kit.RowTall | 48 | PanelWindow.Switch 1392 |
-| row-header | Kit.RowHeader | 56 | PanelWindow.Compose 1481 |
-| indent-option | Kit.IndentOption | 28 | PanelWindow.Radio 1377, PanelWindow.Compose 1539 |
-| icon-column | Kit.IconColumn | 36 | PanelWindow.Compose 1497 |
-| power-icon | Kit.PowerIcon | 30 | PanelWindow.Compose 1481 |
-| switch-w | Kit.SwitchW | 40 | PanelWindow.DrawToggle 1305, PanelWindow.Switch 1399, PanelWindow.Compose 1491 |
-| switch-h | Kit.SwitchH | 22 | PanelWindow.DrawToggle 1305, PanelWindow.Switch 1399, PanelWindow.Compose 1491 |
-| slider-track | Kit.SliderTrack | 5 | PanelWindow.DrawSlider 1340 |
-| slider-knob-w | Kit.SliderKnobW | 22 | PanelWindow.DrawSlider 1340, PanelWindow.Compose 1504, PanelWindow.Compose 1578 |
-| slider-knob-h | Kit.SliderKnobH | 15 | PanelWindow.DrawSlider 1340 |
-| dim-slider-length | Kit.DimSliderLength | 130 | PanelWindow.Compose 1572 |
-| colour-track | Kit.ColourTrack | 20 | PanelWindow.DrawTemp 1352, PanelWindow.Compose 1513 |
-| colour-knob-inner | Kit.ColourKnobInner | 15 | PanelWindow.DrawTemp 1360 |
-| stepper-arrow | Kit.StepperArrow | 28 | PanelWindow.Stepper 1427, PanelWindow.StepRow 1451 |
-| stepper-value | Kit.StepperValue | 34 | PanelWindow.Stepper 1427, PanelWindow.StepRow 1451 |
-| pill-w | Kit.PillW | 48 | HandleWindow.Span 1048, HandleWindow.RectFor 1057 |
-| pill-h | Kit.PillH | 22 | HandleWindow.RectFor 1057 |
-| ring-margin | Kit.RingMargin | 4 | RingRenderer.Geometry 660 |
-| recede-hole | Kit.RecedeHole | 150 | RingRenderer.HoleRadius 651 |
-| recede-hole-extra | Kit.RecedeHoleExtra | 70 | RingRenderer.HoleRadius 651 |
-| halo-min | Kit.HaloMin | 6 | RingRenderer.Geometry 667 |
-| halo-max | Kit.HaloMax | 22 | RingRenderer.Geometry 667 |
-| tick | Kit.Tick | 11 | PanelWindow.Radio 1377 |
-| chevron-row | Kit.ChevronRow | 5 | PanelWindow.Disclosure 1415 |
-| chevron-stepper | Kit.ChevronStepper | 4 | PanelWindow.Stepper 1437, PanelWindow.Stepper 1439 |
-| stroke-icon | Kit.StrokeIcon | 1.3 | PanelWindow.Compose 1501 |
-| stroke-chevron-stepper | Kit.StrokeChevronStepper | 1.5 | PanelWindow.Stepper 1437, PanelWindow.Stepper 1439 |
-| stroke-chevron-row | Kit.StrokeChevronRow | 1.6 | PanelWindow.Disclosure 1415 |
-| stroke-tick | Kit.StrokeTick | 1.8 | PanelWindow.Radio 1381 |
-| sun-small | Kit.SunSmall | 2.7 | PanelWindow.Compose 1501 |
-| tray-stroke | Kit.TrayStroke | 5 | App.MakeIcon 3527 |
+| text-title | Kit.TextTitle | 15 | PanelWindow.SetScale 1228 |
+| text-body | Kit.TextBody | 13 | PanelWindow.SetScale 1229, PanelWindow.SetScale 1230 |
+| text-note | Kit.TextNote | 12 | PanelWindow.SetScale 1231 |
+| card-width | Kit.CardWidth | 312 | PanelWindow.SetScale 1201 |
+| card-shadow-spread | Kit.CardShadowSpread | 24 | PanelWindow.SetScale 1200 |
+| radius-card | Kit.RadiusCard | 14 | PanelWindow.EnsureShadow 1632, PanelWindow.PaintAll 1648 |
+| radius-small | Kit.RadiusSmall | 6 | PanelWindow.HoverShape 1282, PanelWindow.FocusRing 1296 |
+| focus-outer | Kit.FocusOuter | 2 | PanelWindow.HoverShape 1284, PanelWindow.FocusRing 1296 |
+| focus-inner | Kit.FocusInner | 1 | PanelWindow.FocusRing 1296 |
+| row-note | Kit.RowNote | 20 | PanelWindow.NoteRow 1461 |
+| row-option | Kit.RowOption | 28 | PanelWindow.Radio 1378, PanelWindow.StepRow 1451, PanelWindow.Compose 1553 |
+| row | Kit.Row | 36 | PanelWindow.Switch 1393, PanelWindow.Disclosure 1409, PanelWindow.Compose 1499, PanelWindow.Compose 1572, PanelWindow.Compose 1600 |
+| row-tall | Kit.RowTall | 48 | PanelWindow.Switch 1393 |
+| row-header | Kit.RowHeader | 56 | PanelWindow.Compose 1482 |
+| indent-option | Kit.IndentOption | 28 | PanelWindow.Radio 1378, PanelWindow.Compose 1540 |
+| icon-column | Kit.IconColumn | 36 | PanelWindow.Compose 1498 |
+| power-icon | Kit.PowerIcon | 30 | PanelWindow.Compose 1482 |
+| switch-w | Kit.SwitchW | 40 | PanelWindow.DrawToggle 1306, PanelWindow.Switch 1400, PanelWindow.Compose 1492 |
+| switch-h | Kit.SwitchH | 22 | PanelWindow.DrawToggle 1306, PanelWindow.Switch 1400, PanelWindow.Compose 1492 |
+| slider-track | Kit.SliderTrack | 5 | PanelWindow.DrawSlider 1341 |
+| slider-knob-w | Kit.SliderKnobW | 22 | PanelWindow.DrawSlider 1341, PanelWindow.Compose 1505, PanelWindow.Compose 1579 |
+| slider-knob-h | Kit.SliderKnobH | 15 | PanelWindow.DrawSlider 1341 |
+| dim-slider-length | Kit.DimSliderLength | 130 | PanelWindow.Compose 1573 |
+| colour-track | Kit.ColourTrack | 20 | PanelWindow.DrawTemp 1353, PanelWindow.Compose 1514 |
+| colour-knob-inner | Kit.ColourKnobInner | 15 | PanelWindow.DrawTemp 1361 |
+| stepper-arrow | Kit.StepperArrow | 28 | PanelWindow.Stepper 1428, PanelWindow.StepRow 1452 |
+| stepper-value | Kit.StepperValue | 34 | PanelWindow.Stepper 1428, PanelWindow.StepRow 1452 |
+| pill-w | Kit.PillW | 48 | HandleWindow.Span 1049, HandleWindow.RectFor 1058 |
+| pill-h | Kit.PillH | 22 | HandleWindow.RectFor 1058 |
+| ring-margin | Kit.RingMargin | 4 | RingRenderer.Geometry 661 |
+| recede-hole | Kit.RecedeHole | 150 | RingRenderer.HoleRadius 652 |
+| recede-hole-extra | Kit.RecedeHoleExtra | 70 | RingRenderer.HoleRadius 652 |
+| halo-min | Kit.HaloMin | 6 | RingRenderer.Geometry 668 |
+| halo-max | Kit.HaloMax | 22 | RingRenderer.Geometry 668 |
+| tick | Kit.Tick | 11 | PanelWindow.Radio 1378 |
+| chevron-row | Kit.ChevronRow | 5 | PanelWindow.Disclosure 1416 |
+| chevron-stepper | Kit.ChevronStepper | 4 | PanelWindow.Stepper 1438, PanelWindow.Stepper 1440 |
+| stroke-icon | Kit.StrokeIcon | 1.3 | PanelWindow.Compose 1502 |
+| stroke-chevron-stepper | Kit.StrokeChevronStepper | 1.5 | PanelWindow.Stepper 1438, PanelWindow.Stepper 1440 |
+| stroke-chevron-row | Kit.StrokeChevronRow | 1.6 | PanelWindow.Disclosure 1416 |
+| stroke-tick | Kit.StrokeTick | 1.8 | PanelWindow.Radio 1382 |
+| sun-small | Kit.SunSmall | 2.7 | PanelWindow.Compose 1502 |
+| tray-stroke | Kit.TrayStroke | 5 | App.MakeIcon 3532 |
 
 ## Text contrast against the card
 

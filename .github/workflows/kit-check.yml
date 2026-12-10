@@ -13,7 +13,8 @@ jobs:
       - name: The kit check catches what it should
         run: node design/kit.test.mjs
   app-tests:
-    runs-on: ubuntu-latest
+    # Pinned: newer Ubuntu images no longer have the Mono packages.
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - name: Install Mono (stands in for Windows to build and test the controls)
